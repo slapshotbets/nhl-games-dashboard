@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NHL Team History</title>
+<style>
+:root{--bg:#fff;--fg:#14181f;--mut:#5d6675;--line:#e2e6ec;--card:#f6f8fa;--c1:#0b63ce;--c2:#d9620b}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 12px}h2{font-size:16px;margin:24px 0 8px}
+select,button{max-width:100%;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button[aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card b{display:block;font-size:20px;margin-top:2px}.card span,.mut{color:var(--mut);font-size:12px}
+svg{width:100%;height:auto;display:block}.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:var(--card);cursor:pointer}
+#tip{min-height:20px}
+</style></head><body>
+<h1>NHL Team History</h1>
+<div class="bar"><select id="team" aria-label="Team"></select>
+<button id="reg">Regular season</button><button id="po">Playoffs</button>
+<label>Compare <select id="cmp"></select></label></div>
+<div class="cards" id="cards"></div>
+<h2 id="ct"></h2><div id="chart"></div><div id="tip" class="mut"></div>
+<h2>Head-to-head</h2><div class="wrap"><table id="h2h"></table></div>
+<h2>Season by season</h2><div class="wrap"><table id="seasons"></table></div>
+<p class="mut" id="foot"></p>
+<script>
+const D=__DATA__,$=id=>document.getElementById(id);
+let type=2,sorts={h2h:[1,-1],seasons:[0,-1]};
+const blank=()=>({gp:0,w:0,l:0,otl:0,t:0,gf:0,ga:0});
+function add(r,gf,ga,len,season){r.gp++;r.gf+=gf;r.ga+=ga;
+ if(gf>ga)r.w++;else if(gf===ga)r.t++;
+ else if(type===2&&season>=1999&&len!=="R")r.otl++;else r.l++}
+const pts=r=>2*r.w+r.t+r.otl, pct=r=>r.gp?(r.w+(type===2?(r.t+r.otl)/2:r.t/2))/r.gp:0;
+const rec=r=>type===2?`${r.w}-${r.l}-${r.otl}-${r.t}`:`${r.w}-${r.l}`+(r.t?`-${r.t}`:"");
+const sl=y=>`${y}-${String((y+1)%100).padStart(2,"0")}`;
+function collect(team){const all=blank(),seasons={},opp={},ot=blank(),so=blank();let streak=0,best=0,big=null;
+ for(const [s,ty,date,a,b,ga,gb,len] of D.games){if(ty!==type||(a!==team&&b!==team))continue;
+  const gf=a===team?ga:gb,g2=a===team?gb:ga,o=a===team?b:a;
+  add(all,gf,g2,len,s);add(seasons[s]??=blank(),gf,g2,len,s);add(opp[o]??=blank(),gf,g2,len,s);
+  if(len==="O")add(ot,gf,g2,len,s);if(len==="S")add(so,gf,g2,len,s);
+  streak=gf>g2?streak+1:0;best=Math.max(best,streak);
+  if(!big||gf-g2>big.m)big={m:gf-g2,gf,ga:g2,o,date}}
+ return{all,seasons,opp,ot,so,best,big}}
+function table(id,cols,rows){const [c,dir]=sorts[id];
+ rows.sort((x,y)=>(x[c].v>y[c].v?1:x[c].v<y[c].v?-1:0)*dir);
+ $(id).innerHTML="<tr>"+cols.map((h,i)=>`<th data-i="${i}">${h}${i===c?(dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr>"+
+  rows.map(r=>"<tr>"+r.map(x=>`<td>${x.s??x.v}</td>`).join("")+"</tr>").join("");
+ $(id).querySelectorAll("th").forEach(th=>th.onclick=()=>{const i=+th.dataset.i;sorts[id]=[i,i===c?-dir:-1];render()})}
+function chart(series){const val=r=>type===2?pts(r):r.w,years=series.flatMap(s=>Object.keys(s.data).map(Number));
+ if(!years.length){$("chart").innerHTML='<p class="mut">No games to show.</p>';return}
+ const lo=Math.min(...years),hi=Math.max(...years),top=Math.max(4,...series.flatMap(s=>Object.values(s.data).map(val)));
+ const W=Math.max(320,$("chart").clientWidth),H=280,x=y=>36+(hi===lo?.5:(y-lo)/(hi-lo))*(W-48),y=v=>H-24-v/top*(H-40);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${$("ct").textContent}">`;
+ for(let i=0;i<=4;i++){const v=Math.round(top*i/4);s+=`<line x1="36" x2="${W-12}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="30" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`}
+ const step=Math.ceil((hi-lo+1)/(W/70));
+ for(let k=lo;k<=hi;k+=step)s+=`<text x="${x(k)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${sl(k)}</text>`;
+ for(const sr of series){let d="",prev=null,dots="";
+  for(const k of Object.keys(sr.data).map(Number).sort((a,b)=>a-b)){const v=val(sr.data[k]);
+   d+=`${prev===k-1?"L":"M"}${x(k)},${y(v)}`;prev=k;
+   dots+=`<circle cx="${x(k)}" cy="${y(v)}" r="3" fill="${sr.color}" data-t="${sr.name}, ${sl(k)}: ${v} ${type===2?"points":"wins"} (${rec(sr.data[k])})"/>`}
+  s+=`<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="2"/>${dots}`}
+ $("chart").innerHTML=s+"</svg>"+series.map(r=>`<span style="color:${r.color}">● ${r.name}</span>`).join(" &nbsp; ");
+ $("chart").querySelectorAll("circle").forEach(c=>c.onmouseenter=c.onclick=()=>$("tip").textContent=c.dataset.t)}
+function render(){const team=+$("team").value,cmp=$("cmp").value,d=collect(team),a=d.all;
+ $("reg").setAttribute("aria-pressed",type===2);$("po").setAttribute("aria-pressed",type===3);
+ const cards=[[type===2?"Record (W-L-OTL-T)":"Record (W-L, T)",rec(a)],
+  type===2?["Points",pts(a).toLocaleString()]:["Playoff seasons",Object.keys(d.seasons).length],
+  [type===2?"Points percentage":"Win percentage",(pct(a)*100).toFixed(1)+"%"],["Goals for / against",`${a.gf.toLocaleString()} / ${a.ga.toLocaleString()}`],
+  [d.ot.t?"Overtime record (W-L-T)":"Overtime record",`${d.ot.w}-${d.ot.l+d.ot.otl}`+(d.ot.t?`-${d.ot.t}`:"")],...(type===2?[["Shootout record",`${d.so.w}-${d.so.otl+d.so.l}`]]:[]),
+  ["Longest win streak",d.best],["Biggest win",d.big&&d.big.m>0?`${d.big.gf}-${d.big.ga}`:"–",d.big&&d.big.m>0?`${D.teams[d.big.o]}, ${d.big.date}`:""]];
+ $("cards").innerHTML=cards.map(([k,v,n])=>`<div class="card"><span>${k}</span><b>${v}</b><span>${n??""}</span></div>`).join("");
+ $("ct").textContent=type===2?"Points by season":"Playoff wins by season";$("tip").textContent="Hover or tap a point for details.";
+ const series=[{name:D.teams[team],data:d.seasons,color:"var(--c1)"}];
+ if(cmp!==""&&+cmp!==team)series.push({name:D.teams[+cmp],data:collect(+cmp).seasons,color:"var(--c2)"});chart(series);
+ const cols=["GP",type===2?"W-L-OTL-T":"W-L","Win %","GF","GA","Diff"],
+  row=r=>[{v:r.gp},{v:r.w,s:rec(r)},{v:pct(r),s:(pct(r)*100).toFixed(1)},{v:r.gf},{v:r.ga},{v:r.gf-r.ga}];
+ table("h2h",["Opponent",...cols],Object.entries(d.opp).map(([o,r])=>[{v:D.teams[o]},...row(r)]));
+ table("seasons",["Season",...cols,...(type===2?["Points"]:[])],Object.entries(d.seasons).map(([s,r])=>[{v:+s,s:sl(+s)},...row(r),...(type===2?[{v:pts(r)}]:[])]))}
+const opts=D.teams.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+$("team").innerHTML=opts;$("cmp").innerHTML='<option value="">None</option>'+opts;
+$("team").value=Math.max(0,D.teams.indexOf("Vancouver Canucks"));
+$("team").onchange=$("cmp").onchange=render;$("reg").onclick=()=>{type=2;render()};$("po").onclick=()=>{type=3;render()};
+let rt;onresize=()=>{clearTimeout(rt);rt=setTimeout(render,150)};
+$("foot").textContent=`Results through ${D.updated}. Points are calculated from game results (2 per win, 1 per tie or overtime/shootout loss) and don't reflect league adjustments. Relocated and renamed franchises are combined.`;
+render();
+</script></body></html>
