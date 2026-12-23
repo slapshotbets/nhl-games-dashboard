@@ -24,6 +24,7 @@ h2 select{font-weight:400;font-size:14px}
 <h1>NHL Team History</h1>
 <div class="bar"><img id="big" class="logo" alt=""><select id="team" aria-label="Team"></select>
 <button id="reg">Regular season</button><button id="po">Playoffs</button>
+<span role="group" aria-label="Venue"><button id="v-all">All games</button> <button id="v-home">Home</button> <button id="v-away">Away</button></span>
 </div>
 <div class="bar" style="margin-top:8px"><label>Seasons <select id="from" aria-label="First season"></select></label><label>to <select id="to" aria-label="Last season"></select></label><button id="all">All seasons</button></div>
 <div class="cards" id="cards"></div>
@@ -39,7 +40,7 @@ const CODES={"Anaheim Ducks":"ANA","Arizona Coyotes (inactive)":"ARI","Boston Br
 const src=i=>CODES[D.teams[i]]?`https://assets.nhle.com/logos/nhl/svg/${CODES[D.teams[i]]}_light.svg`:"";
 const logo=i=>src(i)?`<img class="logo" src="${src(i)}" alt="" onerror="this.style.visibility='hidden'">`:"";
 function setLogo(el,i){const u=i===null?"":src(i);el.style.display=u?"":"none";el.onerror=()=>el.style.display="none";if(u)el.src=u}
-let from=1917,to=9999;
+let from=1917,to=9999,venue="all";
 const blank=()=>({gp:0,w:0,l:0,otl:0,t:0,gf:0,ga:0});
 function add(r,gf,ga,len,season){r.gp++;r.gf+=gf;r.ga+=ga;
  if(gf>ga)r.w++;else if(gf===ga)r.t++;
@@ -47,15 +48,16 @@ function add(r,gf,ga,len,season){r.gp++;r.gf+=gf;r.ga+=ga;
 const pts=r=>2*r.w+r.t+r.otl, pct=r=>r.gp?(r.w+(type===2?(r.t+r.otl)/2:r.t/2))/r.gp:0;
 const rec=r=>type===2?`${r.w}-${r.l}-${r.otl}-${r.t}`:`${r.w}-${r.l}`+(r.t?`-${r.t}`:"");
 const sl=y=>`${y}-${String((y+1)%100).padStart(2,"0")}`;
-function collect(team){const vs={},all=blank(),seasons={},opp={},ot=blank(),so=blank();let streak=0,best=0,big=null;
+function collect(team){const vs={},all=blank(),seasons={},opp={},ot=blank(),so=blank();let streak=0,best=0,big=null,start="",run=["",""];
  for(const [s,ty,date,a,b,ga,gb,len] of D.games){if(ty!==type||s<from||s>to||(a!==team&&b!==team))continue;
+  if((venue==="home"&&a!==team)||(venue==="away"&&b!==team))continue;
   const gf=a===team?ga:gb,g2=a===team?gb:ga,o=a===team?b:a;
   add((vs[o]??={})[s]??=blank(),gf,g2,len,s);
   add(all,gf,g2,len,s);add(seasons[s]??=blank(),gf,g2,len,s);add(opp[o]??=blank(),gf,g2,len,s);
   if(len==="O")add(ot,gf,g2,len,s);if(len==="S")add(so,gf,g2,len,s);
-  streak=gf>g2?streak+1:0;best=Math.max(best,streak);
+  if(gf>g2){if(!streak++)start=date;if(streak>best){best=streak;run=[start,date]}}else streak=0;
   if(!big||gf-g2>big.m)big={m:gf-g2,gf,ga:g2,o,date}}
- return{all,seasons,opp,vs,ot,so,best,big}}
+ return{all,seasons,opp,vs,ot,so,best,run,big}}
 function table(id,cols,rows){let [c,dir]=sorts[id];if(c>=cols.length)c=0;
  rows.sort((x,y)=>(x[c].v>y[c].v?1:x[c].v<y[c].v?-1:0)*dir);
  $(id).innerHTML="<tr>"+cols.map((h,i)=>`<th data-i="${i}">${h}${i===c?(dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr>"+
@@ -97,11 +99,12 @@ function combo(items){const el=$("combo");
  el.querySelectorAll("[data-t]").forEach(c=>c.onmouseenter=c.onclick=()=>$("tip2").textContent=c.dataset.t)}
 function render(){const team=+$("team").value,cmp=$("cmp").value,d=collect(team),a=d.all;
  $("reg").setAttribute("aria-pressed",type===2);$("po").setAttribute("aria-pressed",type===3);
+ for(const v of ["all","home","away"])$("v-"+v).setAttribute("aria-pressed",venue===v);
  const cards=[[type===2?"Record (W-L-OTL-T)":"Record (W-L, T)",rec(a)],
   type===2?["Points",pts(a).toLocaleString()]:["Playoff seasons",Object.keys(d.seasons).length],
   [type===2?"Points percentage":"Win percentage",(pct(a)*100).toFixed(1)+"%"],["Goals for / against",`${a.gf.toLocaleString()} / ${a.ga.toLocaleString()}`],
   [d.ot.t?"Overtime record (W-L-T)":"Overtime record",`${d.ot.w}-${d.ot.l+d.ot.otl}`+(d.ot.t?`-${d.ot.t}`:"")],...(type===2?[["Shootout record",`${d.so.w}-${d.so.otl+d.so.l}`]]:[]),
-  ["Longest win streak",d.best],["Biggest win",d.big&&d.big.m>0?`${d.big.gf}-${d.big.ga}`:"–",d.big&&d.big.m>0?`${D.teams[d.big.o]}, ${d.big.date}`:""]];
+  ["Longest win streak",d.best,d.best?`${d.run[0]} to ${d.run[1]}`:""],["Biggest win",d.big&&d.big.m>0?`${d.big.gf}-${d.big.ga}`:"–",d.big&&d.big.m>0?`${D.teams[d.big.o]}, ${d.big.date}`:""]];
  $("cards").innerHTML=cards.map(([k,v,n])=>`<div class="card"><span>${k}</span><b>${v}</b><span>${n??""}</span></div>`).join("");
  setLogo($("big"),team);setLogo($("big2"),cmp===""?null:+cmp);
  let m=$("metric").value;
@@ -133,10 +136,11 @@ $("from").innerHTML=$("to").innerHTML=yo;
 function range(a,b){from=Math.min(a,b);to=Math.max(a,b);$("from").value=from;$("to").value=to}
 range(years[0],years.at(-1));
 $("from").onchange=$("to").onchange=()=>{range(+$("from").value,+$("to").value);render()};
+for(const v of ["all","home","away"])$("v-"+v).onclick=()=>{venue=v;render()};
 $("all").onclick=()=>{range(years[0],years.at(-1));render()};
 $("team").onchange=$("cmp").onchange=$("metric").onchange=render;
 $("opp").onchange=()=>{sorts.h2h=$("opp").value===""?[1,-1]:[0,-1];render()};$("reg").onclick=()=>{type=2;render()};$("po").onclick=()=>{type=3;render()};
 let rt;onresize=()=>{clearTimeout(rt);rt=setTimeout(render,150)};
-$("foot").textContent=`Results through ${D.updated}. Points are calculated from game results (2 per win, 1 per tie, and 1 per overtime or shootout loss from 1999-2000 on) and don't reflect league adjustments. Relocated and renamed franchises are combined.`;
+$("foot").textContent=`Results through ${D.updated}. Points are calculated from game results (2 per win, 1 per tie, and 1 per overtime or shootout loss from 1999-2000 on) and don't reflect league adjustments. Relocated and renamed franchises are combined. Home and away follow the listed home team, including neutral-site games. Win streaks can carry across seasons.`;
 render();
 </script></body></html>
