@@ -29,6 +29,29 @@ def get(url):
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
+def old_logos():
+    """Newest logo for each franchise that the NHL has a season-specific file for.
+    A failure here only costs the old logos; the rest of the dashboard still builds."""
+    try:
+        teams = get("https://api.nhle.com/stats/rest/en/team?include=logos")["data"]
+        by_code = {}
+        for t in teams:
+            light = [l for l in t.get("logos") or [] if l.get("background") == "light"]
+            if light:
+                by_code[t["triCode"]] = max(light, key=lambda l: l["endSeason"])["secureUrl"]
+        found = {}
+        for name, codes in FRANCHISES.items():
+            # Latest code first, e.g. SLE before SEN
+            for code in reversed(codes.split()):
+                if code in by_code:
+                    found[name] = by_code[code]
+                    break
+        print(f"Found logos for {len(found)} of {len(FRANCHISES)} franchises")
+        return found
+    except Exception as e:
+        print(f"::warning::Couldn't load the NHL logo list: {e}")
+        return {}
+
 def parse(g):
     """Turn one API game into a row, or None if it isn't a finished regular season / playoff game."""
     if g.get("gameType") not in (2, 3) or g.get("gameState") not in ("OFF", "FINAL"):
@@ -68,7 +91,7 @@ def main():
     rows = sorted(games.values(), key=lambda r: (r["date"], r["id"]))
     names = sorted({CODE.get(c, c) for r in rows for c in (r["a"], r["b"])})
     ix = {n: i for i, n in enumerate(names)}
-    data = {"teams": names, "updated": rows[-1]["date"], "games": [
+    data = {"teams": names, "logos": old_logos(), "updated": rows[-1]["date"], "games": [
         [int(r["season"]), int(r["type"]), r["date"], ix[CODE.get(r["a"], r["a"])], ix[CODE.get(r["b"], r["b"])],
          int(r["ga"]), int(r["gb"]), r["len"]] for r in rows]}
     html = (ROOT / "site" / "template.html").read_text(encoding="utf-8")
