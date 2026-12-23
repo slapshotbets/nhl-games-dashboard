@@ -14,20 +14,32 @@ svg{width:100%;height:auto;display:block}.wrap{overflow:auto;max-height:420px;bo
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:var(--card);cursor:pointer}
-#tip{min-height:20px}
+#tip,#tip2{min-height:20px}
+img.logo{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px}
+#big{width:64px;height:64px}#big2{width:44px;height:44px}
+label{max-width:100%}label select{max-width:calc(100vw - 110px)}
+.scroll{overflow-x:auto}.scroll svg{width:auto;max-width:none}
+h2 select{font-weight:400;font-size:14px}
 </style></head><body>
 <h1>NHL Team History</h1>
-<div class="bar"><select id="team" aria-label="Team"></select>
+<div class="bar"><img id="big" class="logo" alt=""><select id="team" aria-label="Team"></select>
 <button id="reg">Regular season</button><button id="po">Playoffs</button>
-<label>Compare <select id="cmp"></select></label></div>
+</div>
+<div class="bar" style="margin-top:8px"><label>Seasons <select id="from" aria-label="First season"></select></label><label>to <select id="to" aria-label="Last season"></select></label><button id="all">All seasons</button></div>
 <div class="cards" id="cards"></div>
-<h2 id="ct"></h2><div id="chart"></div><div id="tip" class="mut"></div>
-<h2>Head-to-head</h2><div class="wrap"><table id="h2h"></table></div>
+<h2 id="ct"></h2><div class="bar"><label>Show <select id="metric"></select></label><label>Compare <select id="cmp"></select></label><img id="big2" class="logo" alt=""></div><div id="chart"></div><div id="tip" class="mut"></div>
+<h2>Head-to-head</h2><div class="bar"><label>Opponent <select id="opp"></select></label></div>
+<p id="sum"></p><div id="combo" class="scroll"></div><div id="tip2" class="mut"></div><div class="wrap"><table id="h2h"></table></div>
 <h2>Season by season</h2><div class="wrap"><table id="seasons"></table></div>
 <p class="mut" id="foot"></p>
 <script>
 const D=__DATA__,$=id=>document.getElementById(id);
 let type=2,sorts={h2h:[1,-1],seasons:[0,-1]};
+const CODES={"Anaheim Ducks":"ANA","Arizona Coyotes (inactive)":"ARI","Boston Bruins":"BOS","Brooklyn Americans (defunct)":"BRK","Buffalo Sabres":"BUF","Calgary Flames":"CGY","Carolina Hurricanes":"CAR","Chicago Blackhawks":"CHI","Cleveland Barons (defunct)":"CLE","Colorado Avalanche":"COL","Columbus Blue Jackets":"CBJ","Dallas Stars":"DAL","Detroit Red Wings":"DET","Edmonton Oilers":"EDM","Florida Panthers":"FLA","Hamilton Tigers (defunct)":"HAM","Los Angeles Kings":"LAK","Minnesota Wild":"MIN","Montréal Canadiens":"MTL","Montreal Maroons (defunct)":"MMR","Montreal Wanderers (defunct)":"MWN","Nashville Predators":"NSH","New Jersey Devils":"NJD","New York Islanders":"NYI","New York Rangers":"NYR","Ottawa Senators":"OTT","Ottawa Senators / St. Louis Eagles (original)":"SLE","Philadelphia Flyers":"PHI","Pittsburgh Penguins":"PIT","Pittsburgh Pirates / Philadelphia Quakers (defunct)":"QUA","San Jose Sharks":"SJS","Seattle Kraken":"SEA","St. Louis Blues":"STL","Tampa Bay Lightning":"TBL","Toronto Maple Leafs":"TOR","Utah Mammoth":"UTA","Vancouver Canucks":"VAN","Vegas Golden Knights":"VGK","Washington Capitals":"WSH","Winnipeg Jets":"WPG"};
+const src=i=>CODES[D.teams[i]]?`https://assets.nhle.com/logos/nhl/svg/${CODES[D.teams[i]]}_light.svg`:"";
+const logo=i=>src(i)?`<img class="logo" src="${src(i)}" alt="" onerror="this.style.visibility='hidden'">`:"";
+function setLogo(el,i){const u=i===null?"":src(i);el.style.display=u?"":"none";el.onerror=()=>el.style.display="none";if(u)el.src=u}
+let from=1917,to=9999;
 const blank=()=>({gp:0,w:0,l:0,otl:0,t:0,gf:0,ga:0});
 function add(r,gf,ga,len,season){r.gp++;r.gf+=gf;r.ga+=ga;
  if(gf>ga)r.w++;else if(gf===ga)r.t++;
@@ -35,34 +47,54 @@ function add(r,gf,ga,len,season){r.gp++;r.gf+=gf;r.ga+=ga;
 const pts=r=>2*r.w+r.t+r.otl, pct=r=>r.gp?(r.w+(type===2?(r.t+r.otl)/2:r.t/2))/r.gp:0;
 const rec=r=>type===2?`${r.w}-${r.l}-${r.otl}-${r.t}`:`${r.w}-${r.l}`+(r.t?`-${r.t}`:"");
 const sl=y=>`${y}-${String((y+1)%100).padStart(2,"0")}`;
-function collect(team){const all=blank(),seasons={},opp={},ot=blank(),so=blank();let streak=0,best=0,big=null;
- for(const [s,ty,date,a,b,ga,gb,len] of D.games){if(ty!==type||(a!==team&&b!==team))continue;
+function collect(team){const vs={},all=blank(),seasons={},opp={},ot=blank(),so=blank();let streak=0,best=0,big=null;
+ for(const [s,ty,date,a,b,ga,gb,len] of D.games){if(ty!==type||s<from||s>to||(a!==team&&b!==team))continue;
   const gf=a===team?ga:gb,g2=a===team?gb:ga,o=a===team?b:a;
+  add((vs[o]??={})[s]??=blank(),gf,g2,len,s);
   add(all,gf,g2,len,s);add(seasons[s]??=blank(),gf,g2,len,s);add(opp[o]??=blank(),gf,g2,len,s);
   if(len==="O")add(ot,gf,g2,len,s);if(len==="S")add(so,gf,g2,len,s);
   streak=gf>g2?streak+1:0;best=Math.max(best,streak);
   if(!big||gf-g2>big.m)big={m:gf-g2,gf,ga:g2,o,date}}
- return{all,seasons,opp,ot,so,best,big}}
-function table(id,cols,rows){const [c,dir]=sorts[id];
+ return{all,seasons,opp,vs,ot,so,best,big}}
+function table(id,cols,rows){let [c,dir]=sorts[id];if(c>=cols.length)c=0;
  rows.sort((x,y)=>(x[c].v>y[c].v?1:x[c].v<y[c].v?-1:0)*dir);
  $(id).innerHTML="<tr>"+cols.map((h,i)=>`<th data-i="${i}">${h}${i===c?(dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr>"+
   rows.map(r=>"<tr>"+r.map(x=>`<td>${x.s??x.v}</td>`).join("")+"</tr>").join("");
  $(id).querySelectorAll("th").forEach(th=>th.onclick=()=>{const i=+th.dataset.i;sorts[id]=[i,i===c?-dir:-1];render()})}
-function chart(series){const val=r=>type===2?pts(r):r.w,years=series.flatMap(s=>Object.keys(s.data).map(Number));
- if(!years.length){$("chart").innerHTML='<p class="mut">No games to show.</p>';return}
- const lo=Math.min(...years),hi=Math.max(...years),top=Math.max(4,...series.flatMap(s=>Object.values(s.data).map(val)));
- const W=Math.max(320,$("chart").clientWidth),H=280,x=y=>36+(hi===lo?.5:(y-lo)/(hi-lo))*(W-48),y=v=>H-24-v/top*(H-40);
+const METRICS={2:[["pts","Points"],["pct","Points %"]],3:[["w","Wins"],["l","Losses"],["both","Wins and losses"],["pct","Win %"]]};
+const NAMES={pts:"points",pct:"%",w:"wins",l:"losses"};
+const value=(r,m)=>m==="pts"?pts(r):m==="pct"?+(pct(r)*100).toFixed(1):r[m];
+function chart(series){const years=series.flatMap(s=>Object.keys(s.data).map(Number));
+ if(!years.length){$("chart").innerHTML='<p class="mut">No games in this range.</p>';return}
+ const lo=Math.min(...years),hi=Math.max(...years),isPct=series[0].m==="pct",
+  top=isPct?100:Math.max(4,...series.flatMap(s=>Object.values(s.data).map(r=>value(r,s.m))));
+ const W=Math.max(300,$("chart").clientWidth),H=280,x=y=>40+(hi===lo?.5:(y-lo)/(hi-lo))*(W-64),y=v=>H-24-v/top*(H-40);
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${$("ct").textContent}">`;
- for(let i=0;i<=4;i++){const v=Math.round(top*i/4);s+=`<line x1="36" x2="${W-12}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="30" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`}
+ for(let i=0;i<=4;i++){const v=Math.round(top*i/4);s+=`<line x1="40" x2="${W-12}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="34" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}${isPct?"%":""}</text>`}
  const step=Math.ceil((hi-lo+1)/(W/70));
  for(let k=lo;k<=hi;k+=step)s+=`<text x="${x(k)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${sl(k)}</text>`;
  for(const sr of series){let d="",prev=null,dots="";
-  for(const k of Object.keys(sr.data).map(Number).sort((a,b)=>a-b)){const v=val(sr.data[k]);
+  for(const k of Object.keys(sr.data).map(Number).sort((a,b)=>a-b)){const v=value(sr.data[k],sr.m);
    d+=`${prev===k-1?"L":"M"}${x(k)},${y(v)}`;prev=k;
-   dots+=`<circle cx="${x(k)}" cy="${y(v)}" r="3" fill="${sr.color}" data-t="${sr.name}, ${sl(k)}: ${v} ${type===2?"points":"wins"} (${rec(sr.data[k])})"/>`}
-  s+=`<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="2"/>${dots}`}
- $("chart").innerHTML=s+"</svg>"+series.map(r=>`<span style="color:${r.color}">● ${r.name}</span>`).join(" &nbsp; ");
+   dots+=`<circle cx="${x(k)}" cy="${y(v)}" r="3.5" fill="${sr.dash?"#fff":sr.color}" stroke="${sr.color}" stroke-width="1.5" data-t="${sr.name}, ${sl(k)}: ${v}${sr.m==="pct"?"":" "}${NAMES[sr.m]} (${rec(sr.data[k])})"/>`}
+  s+=`<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="2"${sr.dash?' stroke-dasharray="5 4"':""}/>${dots}`}
+ $("chart").innerHTML=s+"</svg>"+series.map(r=>`<span style="color:${r.color}">${r.dash?"○ - -":"●"} ${r.label}</span>`).join(" &nbsp; ");
  $("chart").querySelectorAll("circle").forEach(c=>c.onmouseenter=c.onclick=()=>$("tip").textContent=c.dataset.t)}
+// Bars: goals for and against per game (left axis). Line: points or win % (right axis).
+function combo(items){const el=$("combo");
+ if(!items.length){el.innerHTML='<p class="mut">No games in this range.</p>';return}
+ const slot=36,W=Math.max(el.clientWidth||300,items.length*slot+80),H=300,base=H-40,step=(W-80)/items.length,
+  top=Math.max(4,Math.ceil(Math.max(...items.flatMap(i=>[i.r.gf/i.r.gp,i.r.ga/i.r.gp])))),
+  y=v=>base-v/top*(base-16),yp=p=>base-p*(base-16),bw=Math.min(14,step/3),pl=type===2?"Points %":"Win %";
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Goals per game and ${pl}">`,d="",dots="";
+ for(let i=0;i<=4;i++){const g=y(top*i/4);s+=`<line x1="40" x2="${W-40}" y1="${g}" y2="${g}" stroke="var(--line)"/><text x="34" y="${g+4}" text-anchor="end" font-size="11" fill="var(--mut)">${+(top*i/4).toFixed(1)}</text><text x="${W-34}" y="${g+4}" font-size="11" fill="var(--mut)">${25*i}%</text>`}
+ items.forEach((it,i)=>{const cx=40+step*(i+.5),r=it.r,f=r.gf/r.gp,a=r.ga/r.gp,p=pct(r),
+   t=`${it.name}: ${f.toFixed(2)} GF/GP, ${a.toFixed(2)} GA/GP, ${(p*100).toFixed(1)}% (${rec(r)}, ${r.gp} GP)`;
+  s+=`<rect x="${cx-bw}" y="${y(f)}" width="${bw}" height="${base-y(f)}" fill="var(--c1)" data-t="${t}"/><rect x="${cx}" y="${y(a)}" width="${bw}" height="${base-y(a)}" fill="var(--c2)" data-t="${t}"/>`;
+  d+=`${it.join?"L":"M"}${cx},${yp(p)}`;dots+=`<circle cx="${cx}" cy="${yp(p)}" r="4" fill="var(--fg)" data-t="${t}"/>`;
+  s+=it.logo?`<image href="${it.logo}" x="${cx-13}" y="${base+6}" width="26" height="26"><title>${it.name}</title></image>`:`<text x="${cx}" y="${base+18}" text-anchor="middle" font-size="10" fill="var(--mut)">${it.short}</text>`});
+ el.innerHTML=s+`<path d="${d}" fill="none" stroke="var(--fg)" stroke-width="2"/>${dots}</svg><div><span style="color:var(--c1)">■ Goals for per game</span> &nbsp; <span style="color:var(--c2)">■ Goals against per game</span> &nbsp; ● ${pl} (right axis)</div>`;
+ el.querySelectorAll("[data-t]").forEach(c=>c.onmouseenter=c.onclick=()=>$("tip2").textContent=c.dataset.t)}
 function render(){const team=+$("team").value,cmp=$("cmp").value,d=collect(team),a=d.all;
  $("reg").setAttribute("aria-pressed",type===2);$("po").setAttribute("aria-pressed",type===3);
  const cards=[[type===2?"Record (W-L-OTL-T)":"Record (W-L, T)",rec(a)],
@@ -71,18 +103,40 @@ function render(){const team=+$("team").value,cmp=$("cmp").value,d=collect(team)
   [d.ot.t?"Overtime record (W-L-T)":"Overtime record",`${d.ot.w}-${d.ot.l+d.ot.otl}`+(d.ot.t?`-${d.ot.t}`:"")],...(type===2?[["Shootout record",`${d.so.w}-${d.so.otl+d.so.l}`]]:[]),
   ["Longest win streak",d.best],["Biggest win",d.big&&d.big.m>0?`${d.big.gf}-${d.big.ga}`:"–",d.big&&d.big.m>0?`${D.teams[d.big.o]}, ${d.big.date}`:""]];
  $("cards").innerHTML=cards.map(([k,v,n])=>`<div class="card"><span>${k}</span><b>${v}</b><span>${n??""}</span></div>`).join("");
- $("ct").textContent=type===2?"Points by season":"Playoff wins by season";$("tip").textContent="Hover or tap a point for details.";
- const series=[{name:D.teams[team],data:d.seasons,color:"var(--c1)"}];
- if(cmp!==""&&+cmp!==team)series.push({name:D.teams[+cmp],data:collect(+cmp).seasons,color:"var(--c2)"});chart(series);
- const cols=["GP",type===2?"W-L-OTL-T":"W-L","Win %","GF","GA","Diff"],
-  row=r=>[{v:r.gp},{v:r.w,s:rec(r)},{v:pct(r),s:(pct(r)*100).toFixed(1)},{v:r.gf},{v:r.ga},{v:r.gf-r.ga}];
- table("h2h",["Opponent",...cols],Object.entries(d.opp).map(([o,r])=>[{v:D.teams[o]},...row(r)]));
+ setLogo($("big"),team);setLogo($("big2"),cmp===""?null:+cmp);
+ let m=$("metric").value;
+ if(!METRICS[type].some(x=>x[0]===m))m=METRICS[type][0][0];
+ $("metric").innerHTML=METRICS[type].map(([k,n])=>`<option value="${k}">${n}</option>`).join("");$("metric").value=m;
+ $("ct").textContent=(type===2?METRICS[2].find(x=>x[0]===m)[1]:"Playoff "+METRICS[3].find(x=>x[0]===m)[1].toLowerCase())+" by season";
+ $("tip").textContent=$("tip2").textContent="Hover or tap the chart for details.";
+ const teams=[[team,d,"var(--c1)"]];if(cmp!==""&&+cmp!==team)teams.push([+cmp,collect(+cmp),"var(--c2)"]);
+ chart(teams.flatMap(([i,c,color])=>(m==="both"?["w","l"]:[m]).map(k=>({name:D.teams[i],label:D.teams[i]+(m==="both"?` ${NAMES[k]}`:""),data:c.seasons,color,m:k,dash:m==="both"&&k==="l"}))));
+ const P=type===2?"Points %":"Win %",
+  cols=["GP",type===2?"W-L-OTL-T":"W-L",P,"GF","GA","GF/GP","GA/GP","Diff"],
+  row=r=>[{v:r.gp},{v:r.w,s:rec(r)},{v:pct(r),s:(pct(r)*100).toFixed(1)},{v:r.gf},{v:r.ga},{v:r.gf/r.gp,s:(r.gf/r.gp).toFixed(2)},{v:r.ga/r.gp,s:(r.ga/r.gp).toFixed(2)},{v:r.gf-r.ga}];
+ const o=$("opp").value;
+ if(o===""){const list=Object.entries(d.opp).sort((x,y)=>y[1].gp-x[1].gp);
+  $("sum").innerHTML="Every opponent, most games first. Scroll sideways to see them all, or pick one to see it season by season.";
+  combo(list.map(([k,r],i)=>({r,name:D.teams[k],short:CODES[D.teams[k]]??D.teams[k].slice(0,3).toUpperCase(),logo:src(+k),join:i>0})));
+  table("h2h",["Opponent",...cols],list.map(([k,r])=>[{v:D.teams[k],s:logo(+k)+D.teams[k]},...row(r)]))}
+ else{const by=d.vs[o]??{},r=d.opp[o],years=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  $("sum").innerHTML=r?`${logo(+o)}<b>${rec(r)}</b> vs ${D.teams[o]} in ${r.gp} games. ${P}: ${(pct(r)*100).toFixed(1)}. Goals: ${r.gf}-${r.ga}.`:`${logo(+o)}No games against ${D.teams[o]} in this range.`;
+  combo(years.map((k,i)=>({r:by[k],name:sl(k),short:"'"+sl(k).slice(-5),logo:"",join:years[i-1]===k-1})));
+  table("h2h",["Season",...cols],years.map(k=>[{v:k,s:sl(k)},...row(by[k])]))}
  table("seasons",["Season",...cols,...(type===2?["Points"]:[])],Object.entries(d.seasons).map(([s,r])=>[{v:+s,s:sl(+s)},...row(r),...(type===2?[{v:pts(r)}]:[])]))}
 const opts=D.teams.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
 $("team").innerHTML=opts;$("cmp").innerHTML='<option value="">None</option>'+opts;
 $("team").value=Math.max(0,D.teams.indexOf("Vancouver Canucks"));
-$("team").onchange=$("cmp").onchange=render;$("reg").onclick=()=>{type=2;render()};$("po").onclick=()=>{type=3;render()};
+$("opp").innerHTML='<option value="">All opponents</option>'+opts;
+const years=[...new Set(D.games.map(g=>g[0]))].sort((a,b)=>a-b),yo=years.map(y=>`<option value="${y}">${sl(y)}</option>`).join("");
+$("from").innerHTML=$("to").innerHTML=yo;
+function range(a,b){from=Math.min(a,b);to=Math.max(a,b);$("from").value=from;$("to").value=to}
+range(years[0],years.at(-1));
+$("from").onchange=$("to").onchange=()=>{range(+$("from").value,+$("to").value);render()};
+$("all").onclick=()=>{range(years[0],years.at(-1));render()};
+$("team").onchange=$("cmp").onchange=$("metric").onchange=render;
+$("opp").onchange=()=>{sorts.h2h=$("opp").value===""?[1,-1]:[0,-1];render()};$("reg").onclick=()=>{type=2;render()};$("po").onclick=()=>{type=3;render()};
 let rt;onresize=()=>{clearTimeout(rt);rt=setTimeout(render,150)};
-$("foot").textContent=`Results through ${D.updated}. Points are calculated from game results (2 per win, 1 per tie or overtime/shootout loss) and don't reflect league adjustments. Relocated and renamed franchises are combined.`;
+$("foot").textContent=`Results through ${D.updated}. Points are calculated from game results (2 per win, 1 per tie, and 1 per overtime or shootout loss from 1999-2000 on) and don't reflect league adjustments. Relocated and renamed franchises are combined.`;
 render();
 </script></body></html>
