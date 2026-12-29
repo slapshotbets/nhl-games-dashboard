@@ -1,7 +1,7 @@
 name: Update dashboard
 on:
   schedule:
-    - cron: "0 11 * * *"
+    - cron: "0 14 * * *"   # daily, after the penalty dashboard has updated
   workflow_dispatch:
   push:
     branches: [main]
@@ -19,22 +19,27 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Put files in their folders
         run: |
           mkdir -p data site
-          if [ -f games.csv ]; then git mv -f games.csv data/; fi
-          if [ -f template.html ]; then git mv -f template.html site/; fi
-          if [ -f index.html ]; then git mv -f index.html site/; fi
+          for f in games.csv goals-*.csv goals-base.csv.gz; do
+            if [ -f "$f" ]; then git mv -f "$f" data/; fi
+          done
+          for f in template.html index.html; do
+            if [ -f "$f" ]; then git mv -f "$f" site/; fi
+          done
       - run: python build.py --update
       - name: Save new results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/games.csv
-          git diff --cached --quiet || (git commit -m "Update results" && git push)
+          git add data/
+          git diff --cached --quiet || (git commit -m "Update results" && (git push || (git pull --rebase && git push)))
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
