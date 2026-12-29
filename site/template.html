@@ -32,7 +32,7 @@ h2 select{font-weight:400;font-size:14px}
 </style></head><body>
 <h1>NHL Team History</h1>
 <div class="bar"><img id="big" class="logo" alt=""><select id="team" aria-label="Team"></select>
-<button id="reg">Regular season</button><button id="po">Playoffs</button>
+<button id="reg">Regular season</button><button id="po">Playoffs</button> <button id="both">Combined</button>
 <span role="group" aria-label="Venue"><button id="v-all">All games</button> <button id="v-home">Home</button> <button id="v-away">Away</button></span>
 </div>
 <div class="bar" style="margin-top:8px"><label>Seasons <select id="from" aria-label="First season"></select></label><label>to <select id="to" aria-label="Last season"></select></label><button id="all">All seasons</button></div>
@@ -70,19 +70,20 @@ const logo=i=>src(i)?`<img class="logo" src="${src(i)}" alt="" onerror="this.sty
 function setLogo(el,i){const u=i===null?"":src(i);el.style.display=u?"":"none";el.onerror=()=>el.style.display="none";if(u)el.src=u}
 let from=1917,to=9999,venue="all",view="cum",page=0;
 const blank=()=>({gp:0,w:0,l:0,otl:0,t:0,gf:0,ga:0});
-function add(r,gf,ga,len,season){r.gp++;r.gf+=gf;r.ga+=ga;
+function add(r,gf,ga,len,season,ty){r.gp++;r.gf+=gf;r.ga+=ga;
  if(gf>ga)r.w++;else if(gf===ga)r.t++;
- else if(type===2&&season>=1999&&len!=="R")r.otl++;else r.l++}
+ else if(ty===2&&season>=1999&&len!=="R")r.otl++;else r.l++}
 const pts=r=>2*r.w+r.t+r.otl, pct=r=>r.gp?(r.w+(type===2?(r.t+r.otl)/2:r.t/2))/r.gp:0;
-const rec=r=>type===2?`${r.w}-${r.l}-${r.otl}-${r.t}`:`${r.w}-${r.l}`+(r.t?`-${r.t}`:"");
+const inType=ty=>!type||ty===type;
+const rec=r=>type!==3?`${r.w}-${r.l}-${r.otl}-${r.t}`:`${r.w}-${r.l}`+(r.t?`-${r.t}`:"");
 const sl=y=>`${y}-${String((y+1)%100).padStart(2,"0")}`;
 function collect(team){const vs={},all=blank(),seasons={},opp={},ot=blank(),so=blank();let streak=0,best=0,big=null,start="",run=["",""];
- for(const [s,ty,date,a,b,ga,gb,len] of D.games){if(ty!==type||s<from||s>to||(a!==team&&b!==team))continue;
+ for(const [s,ty,date,a,b,ga,gb,len] of D.games){if(!inType(ty)||s<from||s>to||(a!==team&&b!==team))continue;
   if((venue==="home"&&a!==team)||(venue==="away"&&b!==team))continue;
   const gf=a===team?ga:gb,g2=a===team?gb:ga,o=a===team?b:a;
-  add((vs[o]??={})[s]??=blank(),gf,g2,len,s);
-  add(all,gf,g2,len,s);add(seasons[s]??=blank(),gf,g2,len,s);add(opp[o]??=blank(),gf,g2,len,s);
-  if(len==="O")add(ot,gf,g2,len,s);if(len==="S")add(so,gf,g2,len,s);
+  add((vs[o]??={})[s]??=blank(),gf,g2,len,s,ty);
+  add(all,gf,g2,len,s,ty);add(seasons[s]??=blank(),gf,g2,len,s,ty);add(opp[o]??=blank(),gf,g2,len,s,ty);
+  if(len==="O")add(ot,gf,g2,len,s,ty);if(len==="S")add(so,gf,g2,len,s,ty);
   if(gf>g2){if(!streak++)start=date;if(streak>best){best=streak;run=[start,date]}}else streak=0;
   if(!big||gf-g2>big.m)big={m:gf-g2,gf,ga:g2,o,date}}
  return{all,seasons,opp,vs,ot,so,best,run,big}}
@@ -91,7 +92,7 @@ function table(id,cols,rows){let [c,dir]=sorts[id];if(c>=cols.length)c=0;
  $(id).innerHTML="<tr>"+cols.map((h,i)=>`<th data-i="${i}">${h}${i===c?(dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr>"+
   rows.map(r=>"<tr>"+r.map(x=>`<td>${x.s??x.v}</td>`).join("")+"</tr>").join("");
  $(id).querySelectorAll("th").forEach(th=>th.onclick=()=>{const i=+th.dataset.i;sorts[id]=[i,i===c?-dir:-1];render()})}
-const METRICS={2:[["pts","Points"],["pct","Points %"]],3:[["w","Wins"],["l","Losses"],["both","Wins and losses"],["pct","Win %"]]};
+const METRICS={0:[["w","Wins"],["l","Losses"],["both","Wins and losses"],["pct","Win %"]],2:[["pts","Points"],["pct","Points %"]],3:[["w","Wins"],["l","Losses"],["both","Wins and losses"],["pct","Win %"]]};
 const NAMES={pts:"points",pct:"%",w:"wins",l:"losses"};
 const value=(r,m)=>m==="pts"?pts(r):m==="pct"?+(pct(r)*100).toFixed(1):r[m];
 function chart(series){const years=series.flatMap(s=>Object.keys(s.data).map(Number));
@@ -136,14 +137,15 @@ async function detail(id,el){const [s,ty,date,a,b,ga,gb,len]=byId.get(id);el.dat
  el.innerHTML=`<div class="det-box"><h3>${logo(b)}${D.teams[b]} ${gb} @ ${logo(a)}${D.teams[a]} ${ga}${len==="O"?" (OT)":len==="S"?" (Shootout)":""}</h3><span class="mut">${date}</span>
   <div class="dgrid"><div><h4 style="color:var(--fg)">Scoring</h4>${goalHtml}</div><div><h4 style="color:var(--fg)">Penalties</h4>${penHtml}</div></div></div>`}
 // ---------- scoring patterns ----------
+const kind=()=>type===3?" playoffs":type===0?", regular season and playoffs":"";
 const SHOT_NAMES={wrist:"Wrist shot",snap:"Snap shot",slap:"Slap shot","tip-in":"Tip-in",backhand:"Backhand",deflected:"Deflection","wrap-around":"Wraparound",poke:"Poke",bat:"Bat","between-legs":"Between the legs",cradle:"Cradle"};
 let scoreRun=0;
 async function scoring(team){const run=++scoreRun;
- $("sct").textContent=`${D.teams[team]}: scoring patterns, ${sl(from)}${to!==from?" to "+sl(to):""}${type===3?" playoffs":""}${venue==="all"?"":venue==="home"?", home games":", road games"}`;
+ $("sct").textContent=`${D.teams[team]}: scoring patterns, ${sl(from)}${to!==from?" to "+sl(to):""}${kind()}${venue==="all"?"":venue==="home"?", home games":", road games"}`;
  let f;try{f=await fetchJSON("scoring.json")}catch(e){if(run===scoreRun)$("scards").innerHTML=`<p class="mut">${why(e)}</p>`;return}
  if(run!==scoreRun)return;
  const n=61+f.shots.length+1+5,sum=[Array(n).fill(0),Array(n).fill(0)];
- for(const [key,slots] of Object.entries(f.teams[team]??{})){const [s,t]=key.split("|").map(Number);if(t!==type||s<from||s>to)continue;
+ for(const [key,slots] of Object.entries(f.teams[team]??{})){const [s,t]=key.split("|").map(Number);if(!inType(t)||s<from||s>to)continue;
   slots.forEach((v,k)=>{if(!v||(venue==="home"&&k>1)||(venue==="away"&&k<2))return;for(let i=0;i<n;i++)sum[k%2][i]+=v[i]})}
  const [F,A]=sum,total=v=>v.slice(0,61).reduce((x,y)=>x+y,0),tf=total(F),ta=total(A),share=(v,t)=>t?(100*v/t).toFixed(1)+"%":"–";
  const bin=+$("bin").value,groups=[];
@@ -177,16 +179,16 @@ async function scoring(team){const run=++scoreRun;
  tbl("strength","Situation",sf+sa?["Even strength","Power play","Shorthanded","Penalty shot"].map((k,i)=>[k,F[base+i],A[base+i],sf,sa]).concat([["Empty net",F[base+4],A[base+4],sf,sa]]):[])}
 // ---------- season charts ----------
 let season=0;
-const played=(team,y)=>D.games.some(g=>g[0]===y&&g[1]===type&&(g[3]===team||g[4]===team));
+const played=(team,y)=>D.games.some(g=>g[0]===y&&inType(g[1])&&(g[3]===team||g[4]===team));
 // Running record for every team, one entry per game, in date order
 function seasonLog(){const T={};
- for(const [s,ty,date,a,b,ga,gb,len,id] of D.games){if(s!==season||ty!==type)continue;
+ for(const [s,ty,date,a,b,ga,gb,len,id] of D.games){if(s!==season||!inType(ty))continue;
   for(const [team,opp,gf,g2,home] of [[a,b,ga,gb,true],[b,a,gb,ga,false]]){
    if((venue==="home"&&!home)||(venue==="away"&&home))continue;
-   const t=T[team]??={r:blank(),games:[]};add(t.r,gf,g2,len,s);
-   t.games.push({id,date,opp,gf,ga:g2,home,len,res:gf>g2?"W":gf===g2?"T":type===2&&s>=1999&&len!=="R"?"OTL":"L",r:{...t.r}})}}
+   const t=T[team]??={r:blank(),games:[]};add(t.r,gf,g2,len,s,ty);
+   t.games.push({id,date,opp,gf,ga:g2,home,len,res:gf>g2?"W":gf===g2?"T":ty===2&&s>=1999&&len!=="R"?"OTL":"L",r:{...t.r}})}}
  return T}
-const SM={2:[["pts","Points"],["pct","Points %"]],3:[["w","Wins"],["pct","Win %"]]};
+const SM={0:[["w","Wins"],["pct","Win %"]],2:[["pts","Points"],["pct","Points %"]],3:[["w","Wins"],["pct","Win %"]]};
 const metricName=m=>SM[type].find(x=>x[0]===m)[1];
 const tri=i=>CODES[D.teams[i]]??D.teams[i].slice(0,3).toUpperCase();
 const describe=(g,i)=>`Game ${i+1}, ${g.date}: ${g.res} ${g.gf}-${g.ga}${g.len==="R"?"":g.len==="O"?" (OT)":" (SO)"} ${g.home?"vs":"@"} ${D.teams[g.opp]}. Record after: ${rec(g.r)}, ${type===2?pts(g.r)+" pts, ":""}${(pct(g.r)*100).toFixed(1)}%`;
@@ -239,14 +241,14 @@ function standings(T,team,cmp){const rows=Object.keys(T).map(Number).map(i=>({i,
   ?pts(b.r)-pts(a.r)||pct(b.r)-pct(a.r)||b.r.w-a.r.w||(b.r.gf-b.r.ga)-(a.r.gf-a.r.ga)
   :b.r.w-a.r.w||pct(b.r)-pct(a.r)||(b.r.gf-b.r.ga)-(a.r.gf-a.r.ga));
  const max=Math.max(1,...rows.map(x=>type===2?pts(x.r):x.r.w));
- $("stand").innerHTML="<tr>"+["#","Team","GP",type===2?"W-L-OTL-T":"W-L",type===2?"Points":"Wins",type===2?"Points %":"Win %","GF","GA","Diff"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+
+ $("stand").innerHTML="<tr>"+["#","Team","GP",type!==3?"W-L-OTL-T":"W-L",type===2?"Points":"Wins",type===2?"Points %":"Win %","GF","GA","Diff"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+
   rows.map(({i,r},k)=>{const v=type===2?pts(r):r.w;return `<tr data-team="${i}" class="${i===team?"on":i===cmp?"on2":""}"><td>${k+1}</td><td>${logo(i)}${D.teams[i]}</td><td>${r.gp}</td><td>${rec(r)}</td>
    <td style="text-align:left;min-width:150px"><span style="display:inline-block;height:10px;border-radius:3px;background:var(--c1);width:${v/max*100}px"></span> ${v}</td><td>${(pct(r)*100).toFixed(1)}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gf-r.ga>0?"+":""}${r.gf-r.ga}</td></tr>`}).join("");
  $("stand").querySelectorAll("tr[data-team]").forEach(tr=>tr.onclick=()=>{$("team").value=tr.dataset.team;render();$("sbar").scrollIntoView()})}
 function seasonView(team){const T=seasonLog(),c=$("scmp").value,cmp=c===""||+c===team?null:+c;
  let m=$("smetric").value;if(!SM[type].some(x=>x[0]===m))m=SM[type][0][0];
  $("smetric").innerHTML=SM[type].map(([k,n])=>`<option value="${k}">${n}</option>`).join("");$("smetric").value=m;
- const label=sl(season)+(type===3?" playoffs":"")+(venue==="all"?"":venue==="home"?", home games":", road games");
+ const label=sl(season)+kind()+(venue==="all"?"":venue==="home"?", home games":", road games");
  $("gbt").textContent=`${D.teams[team]}: game by game, ${label}`;$("rct").textContent=`${metricName(m)} race, ${label}`;$("stt").textContent=`Standings, ${label}`;
  gameBars(T[team],m);race(T,m,team,cmp);standings(T,team,cmp)}
 // Bars: goals for and against per game (left axis). Line: points or win % (right axis).
@@ -267,19 +269,26 @@ function combo(items){const el=$("combo");
   for(const [k,v] of [["x",+im.getAttribute("x")+13],["y",+im.getAttribute("y")+12],["text-anchor","middle"],["font-size",10],["fill","var(--mut)"]])t.setAttribute(k,v);
   t.textContent=im.dataset.short;im.replaceWith(t)}));
  el.querySelectorAll("[data-t]").forEach(c=>c.onmouseenter=c.onclick=()=>$("tip2").textContent=c.dataset.t)}
-function games(team){const o=$("gopp").value,r=blank(),rows=[],PER=100;
- for(const [s,ty,date,a,b,ga,gb,len,id] of D.games){if(ty!==type||s<from||s>to||(a!==team&&b!==team))continue;
+// The team's record after each game, kept separately for each season's regular season and playoffs.
+// Counts every game, whatever the venue or opponent filter is showing.
+function running(team){const tally={},out={};
+ for(const [s,ty,date,a,b,ga,gb,len,id] of D.games){if(a!==team&&b!==team)continue;
+  const r=tally[`${s}|${ty}`]??=blank();add(r,a===team?ga:gb,a===team?gb:ga,len,s,ty);
+  out[id]=ty===3?`Playoffs ${r.w}-${r.l}`+(r.t?`-${r.t}`:""):`${r.w}-${r.l}`+(s>=1999?`-${r.otl}`:"")+(s<2005?`-${r.t}`:"")}
+ return out}
+function games(team){const o=$("gopp").value,r=blank(),rows=[],PER=100,after=running(team);
+ for(const [s,ty,date,a,b,ga,gb,len,id] of D.games){if(!inType(ty)||s<from||s>to||(a!==team&&b!==team))continue;
   const home=a===team,opp=home?b:a;
   if((venue==="home"&&!home)||(venue==="away"&&home)||(o!==""&&opp!==+o))continue;
-  const gf=home?ga:gb,g2=home?gb:ga;add(r,gf,g2,len,s);
-  rows.push([date,sl(s),home?"Home":"Away",logo(opp)+D.teams[opp],gf>g2?"W":gf===g2?"T":type===2&&s>=1999&&len!=="R"?"OTL":"L",`${gf}-${g2}`,{R:"Regulation",O:"Overtime",S:"Shootout"}[len],id])}
+  const gf=home?ga:gb,g2=home?gb:ga;add(r,gf,g2,len,s,ty);
+  rows.push([date,sl(s)+(!type&&ty===3?" playoffs":""),home?"Home":"Away",logo(opp)+D.teams[opp],gf>g2?"W":gf===g2?"T":ty===2&&s>=1999&&len!=="R"?"OTL":"L",`${gf}-${g2}`,{R:"Regulation",O:"Overtime",S:"Shootout"}[len],after[id],id])}
  rows.reverse();const pages=Math.max(1,Math.ceil(rows.length/PER));page=Math.min(page,pages-1);
  $("gsum").innerHTML=rows.length?`<b>${rec(r)}</b> in ${r.gp.toLocaleString()} games${o===""?"":" vs "+D.teams[+o]}. Goals: ${r.gf.toLocaleString()}-${r.ga.toLocaleString()}. Newest first.`:"No games match these filters.";
- $("glist").innerHTML="<tr>"+["Date","Season","Venue","Opponent","Result","Score","Decided in"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+
-  rows.slice(page*PER,(page+1)*PER).map(x=>`<tr data-id="${x[7]}" tabindex="0">`+x.slice(0,7).map(v=>`<td>${v}</td>`).join("")+"</tr>").join("");
+ $("glist").innerHTML="<tr>"+["Date","Season","Venue","Opponent","Result","Score","Decided in","Record"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+
+  rows.slice(page*PER,(page+1)*PER).map(x=>`<tr data-id="${x[8]}" tabindex="0">`+x.slice(0,8).map(v=>`<td>${v}</td>`).join("")+"</tr>").join("");
  $("glist").querySelectorAll("tr[data-id]").forEach(tr=>{tr.onclick=()=>{const was=tr.classList.contains("open");
    $("glist").querySelectorAll("tr.det").forEach(x=>x.remove());$("glist").querySelectorAll("tr.open").forEach(x=>x.classList.remove("open"));
-   if(was)return;tr.classList.add("open");tr.insertAdjacentHTML("afterend",'<tr class="det"><td colspan="7"><div></div></td></tr>');
+   if(was)return;tr.classList.add("open");tr.insertAdjacentHTML("afterend",'<tr class="det"><td colspan="8"><div></div></td></tr>');
    const box=tr.nextSibling.querySelector("div"),wrap=$("glist").parentElement;box.style.cssText=`position:sticky;left:0;width:${wrap.clientWidth-2}px`;
    detail(tr.dataset.id,box);wrap.scrollTop+=tr.getBoundingClientRect().top-wrap.getBoundingClientRect().top-36};
   tr.onkeydown=e=>{if(e.key==="Enter")tr.click()}});
@@ -287,12 +296,12 @@ function games(team){const o=$("gopp").value,r=blank(),rows=[],PER=100;
  $("glist").parentElement.scrollTop=0}
 function render(){const team=+$("team").value,cmp=$("cmp").value,inSeason=view==="season";
  const keep=[from,to];if(inSeason)from=to=season;const d=collect(team),a=d.all;[from,to]=keep;
- $("reg").setAttribute("aria-pressed",type===2);$("po").setAttribute("aria-pressed",type===3);
+ $("reg").setAttribute("aria-pressed",type===2);$("po").setAttribute("aria-pressed",type===3);$("both").setAttribute("aria-pressed",type===0);
  for(const v of ["all","home","away"])$("v-"+v).setAttribute("aria-pressed",venue===v);
- const cards=[[type===2?"Record (W-L-OTL-T)":"Record (W-L, T)",rec(a)],
-  type===2?["Points",pts(a).toLocaleString()]:inSeason?["Playoff games",a.gp]:["Playoff seasons",Object.keys(d.seasons).length],
+ const cards=[[type!==3?"Record (W-L-OTL-T)":"Record (W-L, T)",rec(a)],
+  type===2?["Points",pts(a).toLocaleString()]:type===0?["Games played",a.gp.toLocaleString()]:inSeason?["Playoff games",a.gp]:["Playoff seasons",Object.keys(d.seasons).length],
   [type===2?"Points percentage":"Win percentage",(pct(a)*100).toFixed(1)+"%"],["Goals for / against",`${a.gf.toLocaleString()} / ${a.ga.toLocaleString()}`],
-  [d.ot.t?"Overtime record (W-L-T)":"Overtime record",`${d.ot.w}-${d.ot.l+d.ot.otl}`+(d.ot.t?`-${d.ot.t}`:"")],...(type===2?[["Shootout record",`${d.so.w}-${d.so.otl+d.so.l}`]]:[]),
+  [d.ot.t?"Overtime record (W-L-T)":"Overtime record",`${d.ot.w}-${d.ot.l+d.ot.otl}`+(d.ot.t?`-${d.ot.t}`:"")],...(type!==3?[["Shootout record",`${d.so.w}-${d.so.otl+d.so.l}`]]:[]),
   ["Longest win streak",d.best,d.best?`${d.run[0]} to ${d.run[1]}`:""],["Biggest win",d.big&&d.big.m>0?`${d.big.gf}-${d.big.ga}`:"–",d.big&&d.big.m>0?`${D.teams[d.big.o]}, ${d.big.date}`:""]];
  $("cards").innerHTML=cards.map(([k,v,n])=>`<div class="card"><span>${k}</span><b>${v}</b><span>${n??""}</span></div>`).join("");
  for(const v of ["cum","games","season","score"]){$("v-"+v).setAttribute("aria-pressed",view===v);$(v==="season"?"season-view":v).hidden=view!==v}
@@ -305,12 +314,12 @@ setLogo($("big2"),cmp===""?null:+cmp);
  let m=$("metric").value;
  if(!METRICS[type].some(x=>x[0]===m))m=METRICS[type][0][0];
  $("metric").innerHTML=METRICS[type].map(([k,n])=>`<option value="${k}">${n}</option>`).join("");$("metric").value=m;
- $("ct").textContent=(type===2?METRICS[2].find(x=>x[0]===m)[1]:"Playoff "+METRICS[3].find(x=>x[0]===m)[1].toLowerCase())+" by season";
+ $("ct").textContent=(type===3?"Playoff "+METRICS[3].find(x=>x[0]===m)[1].toLowerCase():METRICS[type].find(x=>x[0]===m)[1])+" by season"+(type?"":" (regular season and playoffs)");
  $("tip").textContent=$("tip2").textContent="Hover or tap the chart for details.";
  const teams=[[team,d,"var(--c1)"]];if(cmp!==""&&+cmp!==team)teams.push([+cmp,collect(+cmp),"var(--c2)"]);
  chart(teams.flatMap(([i,c,color])=>(m==="both"?["w","l"]:[m]).map(k=>({name:D.teams[i],label:D.teams[i]+(m==="both"?` ${NAMES[k]}`:""),data:c.seasons,color,m:k,dash:m==="both"&&k==="l"}))));
  const P=type===2?"Points %":"Win %",
-  cols=["GP",type===2?"W-L-OTL-T":"W-L",P,"GF","GA","GF/GP","GA/GP","Diff"],
+  cols=["GP",type!==3?"W-L-OTL-T":"W-L",P,"GF","GA","GF/GP","GA/GP","Diff"],
   row=r=>[{v:r.gp},{v:r.w,s:rec(r)},{v:pct(r),s:(pct(r)*100).toFixed(1)},{v:r.gf},{v:r.ga},{v:r.gf/r.gp,s:(r.gf/r.gp).toFixed(2)},{v:r.ga/r.gp,s:(r.ga/r.gp).toFixed(2)},{v:r.gf-r.ga}];
  const o=$("opp").value;
  if(o===""){const list=Object.entries(d.opp).sort((x,y)=>y[1].gp-x[1].gp);
@@ -342,11 +351,11 @@ for(const v of ["cum","games","season","score"])$("v-"+v).onclick=()=>{view=v;pa
 $("season").onchange=()=>{season=+$("season").value;render()};$("smetric").onchange=$("scmp").onchange=render;
 $("gopp").onchange=()=>{$("opp").value=$("gopp").value;sorts.h2h=$("opp").value===""?[1,-1]:[0,-1];page=0;render()};
 $("prev").onclick=()=>{page--;render()};$("next").onclick=()=>{page++;render()};
-for(const id of ["team","from","to","all","reg","po","v-all","v-home","v-away"])$(id).addEventListener(id==="team"||id==="from"||id==="to"?"change":"click",()=>{page=0},true);
+for(const id of ["team","from","to","all","reg","po","both","v-all","v-home","v-away"])$(id).addEventListener(id==="team"||id==="from"||id==="to"?"change":"click",()=>{page=0},true);
 $("all").onclick=()=>{range(years[0],years.at(-1));render()};
 $("cmp").onchange=$("metric").onchange=render;
 $("team").onchange=()=>{fitSeason();render()};
-$("opp").onchange=()=>{sorts.h2h=$("opp").value===""?[1,-1]:[0,-1];render()};$("reg").onclick=()=>{type=2;fitSeason();render()};$("po").onclick=()=>{type=3;fitSeason();render()};
+$("opp").onchange=()=>{sorts.h2h=$("opp").value===""?[1,-1]:[0,-1];render()};$("reg").onclick=()=>{type=2;fitSeason();render()};$("po").onclick=()=>{type=3;fitSeason();render()};$("both").onclick=()=>{type=0;fitSeason();render()};
 let rt;onresize=()=>{clearTimeout(rt);rt=setTimeout(render,150)};
 $("foot").textContent=`Results through ${D.updated}. Points are calculated from game results (2 per win, 1 per tie, and 1 per overtime or shootout loss from 1999-2000 on) and don't reflect league adjustments. Relocated and renamed franchises are combined. Home and away follow the listed home team, including neutral-site games. Win streaks can carry across seasons.`;
 render();
