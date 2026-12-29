@@ -3766,3 +3766,234 @@ game,event,period,ptype,time,team,sid,scorer,a1id,a1,a2id,a2,gid,goalie,shot,x,y
 2026020587,507,3,REG,8:38,CBJ,8482660,Kent Johnson,8476923,Damon Severson,8483432,Luca Del Bel Belluz,8479361,Joseph Woll,backhand,82,3,1551
 2026020587,981,3,REG,19:23,CBJ,8477497,Sean Monahan,8478856,Conor Garland,8478460,Zach Werenski,8479361,Joseph Woll,snap,39,14,651
 2026020587,1003,4,OT,2:18,CBJ,8484166,Adam Fantilli,8477501,Valeri Nichushkin,8483485,Denton Mateychuk,8479361,Joseph Woll,wrist,-80,15,1331
+2026020588,150,1,REG,07:52,VAN,8484901,Jacob Quillan,,,,,8478872,Karel Vejmelka,wrist,-56,28,1551
+2026020588,541,2,REG,05:46,VAN,8478444,Brock Boeser,8484240,Tom Willander,8483499,Liam Ohgren,8478872,Karel Vejmelka,snap,76,7,1551
+2026020588,723,2,REG,18:52,VAN,8481024,Linus Karlsson,8483678,Elias Pettersson,,,8478872,Karel Vejmelka,wrist,76,-8,1551
+2026020588,806,3,REG,04:25,VAN,8483476,Jonathan Lekkerimäki,8482079,Marco Rossi,8483499,Liam Ohgren,8478872,Karel Vejmelka,wrist,-80,-8,1451
+2026020588,828,3,REG,06:05,UTA,8482699,Dylan Guenther,8483431,Logan Cooley,8478507,John Marino,8482447,Leevi Meriläinen,snap,72,-11,1551
+2026020588,983,3,REG,17:51,VAN,8482079,Marco Rossi,,,,,,,wrist,-28,-39,0651
+2026020589,86,1,REG,02:06,VGK,8478483,Mitch Marner,8484803,Trevor Connelly,8476448,William Karlsson,8483548,Brandon Bussi,wrist,-56,10,1551
+2026020589,222,1,REG,07:59,VGK,8475913,Mark Stone,8477964,Ivan Barbashev,8478403,Jack Eichel,8483548,Brandon Bussi,wrist,-62,-5,1551
+2026020589,247,1,REG,09:53,VGK,8483890,Braeden Bowman,8481534,Raphael Lavoie,8475343,Nic Dowd,8483548,Brandon Bussi,tip-in,-77,2,1551
+2026020589,960,3,REG,11:06,CAR,8482093,Seth Jarvis,8482809,Jackson Blake,8478427,Sebastian Aho,8478499,Adin Hill,snap,78,23,1541
+2026020589,1076,3,REG,19:47,VGK,8478483,Mitch Marner,8480007,Jonas Rondbjerg,,,,,wrist,-46,25,0651
+2026020590,152,1,REG,07:04,STL,8480459,Pius Suter,8480281,Alexey Toropchenko,8483463,Aleksanteri Kaskimaki,8476883,Andrei Vasilevskiy,bat,-84,2,1551
+2026020590,1154,3,REG,19:09,TBL,8477404,Jake Guentzel,8476453,Nikita Kucherov,8474590,John Carlson,8480981,Joel Hofer,deflected,84,-3,1560
+2026020590,160,5,SO,00:00,STL,8481580,Connor McMichael,,,,,8476883,Andrei Vasilevskiy,snap,-73,-2,0101
+2026020591,61,1,REG,00:54,NYI,8485366,Matthew Schaefer,8476292,Ondrej Palat,8481601,Simon Holmstrom,8480280,Jeremy Swayman,snap,82,-1,1551
+2026020591,87,1,REG,02:32,NYI,8485366,Matthew Schaefer,8483441,Quinn Finley,8475170,Brayden Schenn,8480280,Jeremy Swayman,wrist,47,7,1451
+2026020591,398,2,REG,00:07,BOS,8482175,JJ Peterka,8483017,Frederic Brunet,,,8473575,Semyon Varlamov,wrist,59,11,1441
+2026020591,801,2,REG,13:14,NYI,8481237,Kyle MacLean,8478115,Pierre Engvall,8479378,Logan Stanley,8480280,Jeremy Swayman,snap,-84,-1,1551
+2026020591,739,2,REG,15:44,NYI,8483441,Quinn Finley,8485388,Victor Eklund,,,8480280,Jeremy Swayman,wrist,-84,-18,1451
+2026020591,933,3,REG,06:13,BOS,8478401,Pavel Zacha,8479325,Charlie McAvoy,8477956,David Pastrnak,8473575,Semyon Varlamov,snap,-78,1,1541
+2026020591,1075,3,REG,16:52,NYI,8481601,Simon Holmstrom,8477018,Ben Hutton,,,8480280,Jeremy Swayman,wrap-around,95,3,1551
+2026020592,582,2,REG,04:41,NYR,8475765,Vladimir Tarasenko,8482109,Alexis Lafrenière,8481604,Pavel Dorofeyev,8476945,Connor Hellebuyck,wrist,73,-8,1451
+2026020592,654,2,REG,10:28,NYR,8481604,Pavel Dorofeyev,8481525,Matthew Robertson,8481789,Tye Kartye,8476945,Connor Hellebuyck,snap,59,-18,1551
+2026020592,659,2,REG,10:58,NJD,8481559,Jack Hughes,8482684,Luke Hughes,,,8476914,Joonas Korpisalo,snap,-58,-18,1551
+2026020592,721,2,REG,15:19,NYR,8476459,Mika Zibanejad,8484210,Gabe Perreault,8480434,Sean Durzi,8476945,Connor Hellebuyck,wrist,88,-6,1551
+2026020592,920,3,REG,06:42,NJD,8484987,Anton Silaev,8479407,Jesper Bratt,8480003,Jesper Boqvist,8476914,Joonas Korpisalo,snap,70,12,1551
+2026020593,68,1,REG,01:29,PIT,8483487,Rutger McGroarty,8482758,Ville Koivunen,8474578,Erik Karlsson,8481551,Colten Ellis,wrist,74,10,1551
+2026020593,130,1,REG,05:24,BUF,8482803,Olen Zellweger,8480839,Rasmus Dahlin,8479941,Justin Danforth,8483703,Sergei Murashov,wrist,-41,-8,1551
+2026020593,405,2,REG,03:02,BUF,8484255,Jason Polin,8479359,Beck Malenstyn,8475842,Sam Carrick,8483703,Sergei Murashov,wrist,65,4,1551
+2026020593,426,2,REG,04:31,PIT,8481725,Elmer Soderblom,8481582,Nick Robertson,8483398,Declan Carlile,8481551,Colten Ellis,wrist,-57,6,1551
+2026020593,642,2,REG,14:39,PIT,8483565,Nick Blankenburg,8483833,Atley Calvert,8485351,Bill Zonnon,8481551,Colten Ellis,snap,-31,1,1551
+2026020593,710,2,REG,19:50,BUF,8482659,Josh Doan,8480839,Rasmus Dahlin,8481522,Peyton Krebs,8483703,Sergei Murashov,snap,71,0,1551
+2026020593,878,3,REG,12:59,BUF,8484145,Zach Benson,8482659,Josh Doan,8479982,Conor Timmins,8483703,Sergei Murashov,wrist,-78,0,1551
+2026020594,395,1,REG,19:35,MTL,8477946,Dylan Larkin,8483457,Lane Hutson,8482775,Oliver Kapanen,8482982,Jet Greaves,snap,-75,-1,1551
+2026020594,423,2,REG,01:04,CBJ,8482705,Cole Sillinger,8477501,Valeri Nichushkin,8475745,Charlie Coyle,8484170,Jacob Fowler,snap,-83,-5,1551
+2026020594,440,2,REG,02:25,MTL,8478133,Jake Evans,8484220,David Reinbacher,8475184,Chris Kreider,8482982,Jet Greaves,tip-in,81,0,1551
+2026020594,607,2,REG,08:39,CBJ,8478500,Ivan Provorov,8476923,Damon Severson,8478856,Conor Garland,8484170,Jacob Fowler,slap,-33,-10,1451
+2026020594,723,2,REG,12:52,CBJ,8482720,Matthew Knies,8482660,Kent Johnson,8478500,Ivan Provorov,8484170,Jacob Fowler,snap,-68,7,1551
+2026020594,838,3,REG,02:20,MTL,8482737,Zachary Bolduc,8477946,Dylan Larkin,8483457,Lane Hutson,8482982,Jet Greaves,snap,-55,14,1551
+2026020594,1081,4,OT,02:11,CBJ,8475745,Charlie Coyle,8478460,Zach Werenski,,,8484170,Jacob Fowler,snap,-70,-15,1331
+2026020595,55,1,REG,00:35,TOR,8478458,Jack Roslovic,8479318,Auston Matthews,8476931,Jake McCabe,8485545,Michal Postava,snap,63,-2,1551
+2026020595,68,1,REG,01:49,DET,8481523,Kirby Dach,8477456,J.T. Compher,8482171,William Wallinder,8475683,Sergei Bobrovsky,snap,-88,-4,1551
+2026020595,360,1,REG,13:15,DET,8481607,Albert Johansson,8481542,Moritz Seider,8479337,Alex DeBrincat,8475683,Sergei Bobrovsky,slap,-64,26,1551
+2026020595,108,2,REG,15:43,DET,8483464,Marco Kasper,8477456,J.T. Compher,8481523,Kirby Dach,8475683,Sergei Bobrovsky,snap,87,0,1451
+2026020595,907,3,REG,11:00,DET,8477429,Andrew Copp,8482762,Simon Edvinsson,8482078,Lucas Raymond,8475683,Sergei Bobrovsky,slap,-77,17,1551
+2026020595,973,3,REG,15:03,TOR,8479318,Auston Matthews,8477939,William Nylander,8476853,Morgan Rielly,8485545,Michal Postava,snap,88,9,1551
+2026020595,999,3,REG,17:30,TOR,8475166,John Tavares,8478178,Darren Raddysh,8484158,Easton Cowan,8485545,Michal Postava,backhand,83,-11,1551
+2026020595,1022,3,REG,19:08,DET,8479337,Alex DeBrincat,8482762,Simon Edvinsson,8484794,Michael Brandsegg-Nygård,,,snap,-65,12,0651
+2026020595,1039,3,REG,19:48,DET,8482078,Lucas Raymond,,,,,,,snap,2,28,0651
+2026020596,108,1,REG,03:55,WPG,8478398,Kyle Connor,8477504,Josh Morrissey,8476460,Mark Scheifele,8477424,Juuse Saros,slap,-58,25,1541
+2026020596,742,2,REG,18:32,WPG,8480289,Morgan Barron,8480014,Gabriel Vilardi,8482149,Cole Perfetti,8477424,Juuse Saros,wrist,84,6,1551
+2026020596,757,2,REG,19:31,NSH,8475158,Ryan O'Reilly,,,,,8479973,Stuart Skinner,snap,-58,-13,1551
+2026020596,804,3,REG,03:35,NSH,8475799,Nino Niederreiter,8477021,Alexander Kerfoot,,,8479973,Stuart Skinner,snap,81,5,1551
+2026020596,208,5,SO,00:00,WPG,8476460,Mark Scheifele,,,,,8477424,Juuse Saros,wrist,-76,1,0101
+2026020597,175,1,REG,07:47,DAL,8482740,Wyatt Johnston,8484829,Justin Hryckowian,,,8481692,Dustin Wolf,snap,-86,4,1551
+2026020597,276,1,REG,14:36,DAL,8480027,Jason Robertson,8481581,Thomas Harley,8480036,Miro Heiskanen,8481692,Dustin Wolf,snap,-79,14,1551
+2026020597,693,2,REG,09:51,DAL,8481641,Joel Kiviranta,8474574,Tyler Myers,8483425,Lian Bichsel,8481692,Dustin Wolf,snap,70,0,1551
+2026020597,759,2,REG,13:59,CGY,8478136,Jake Middleton,8474150,Mikael Backlund,8482679,Matt Coronato,8479979,Jake Oettinger,snap,-80,-3,0651
+2026020597,827,2,REG,19:07,DAL,8473994,Jamie Benn,8482740,Wyatt Johnston,8483425,Lian Bichsel,8481692,Dustin Wolf,snap,66,9,1551
+2026020597,874,3,REG,02:12,DAL,8480840,Oskar Bäck,8481581,Thomas Harley,8480878,Nils Lundkvist,8481692,Dustin Wolf,snap,-67,6,1551
+2026020597,963,3,REG,08:51,CGY,8484860,Matvei Gridin,8480028,Morgan Frost,8484234,Aydar Suniev,8479979,Jake Oettinger,snap,81,8,1541
+2026020598,126,1,REG,04:21,LAK,8477960,Adrian Kempe,8482155,Alex Laferriere,,,8482661,Jesper Wallstedt,wrist,63,19,1551
+2026020598,167,1,REG,07:19,MIN,8480800,Quinn Hughes,8478864,Kirill Kaprizov,8478493,Joel Eriksson Ek,8476341,Anton Forsberg,wrist,-52,-16,1551
+2026020598,190,1,REG,09:12,LAK,8481732,Andre Lee,8474563,Drew Doughty,8476872,Scott Laughton,8482661,Jesper Wallstedt,wrist,84,-5,1551
+2026020598,248,1,REG,13:00,LAK,8476469,Joel Armia,8475287,Erik Haula,,,8482661,Jesper Wallstedt,wrist,63,5,1551
+2026020598,303,1,REG,13:20,MIN,8475220,Marcus Foligno,8474567,Zach Bogosian,,,8476341,Anton Forsberg,backhand,-88,0,1551
+2026020598,405,1,REG,17:14,LAK,8482155,Alex Laferriere,8477960,Adrian Kempe,8482730,Brandt Clarke,8479406,Filip Gustavsson,wrist,70,-11,1541
+2026020598,412,1,REG,17:24,MIN,8474567,Zach Bogosian,,,,,8476341,Anton Forsberg,slap,-30,35,1551
+2026020598,461,2,REG,00:34,LAK,8477960,Adrian Kempe,8478550,Artemi Panarin,8482155,Alex Laferriere,8479406,Filip Gustavsson,wrist,-83,4,1541
+2026020598,538,2,REG,06:11,LAK,8482124,Quinton Byfield,8475692,Mats Zuccarello,8476979,Erik Gustafsson,8479406,Filip Gustavsson,wrist,-85,-7,1551
+2026020598,636,2,REG,14:51,LAK,8470621,Corey Perry,8475287,Erik Haula,8478550,Artemi Panarin,8479406,Filip Gustavsson,snap,-75,-14,1541
+2026020598,740,2,REG,19:15,LAK,8478550,Artemi Panarin,8482155,Alex Laferriere,8477960,Adrian Kempe,8479406,Filip Gustavsson,tip-in,-83,11,1551
+2026020598,792,3,REG,03:34,LAK,8477960,Adrian Kempe,8476441,Joel Edmundson,8478550,Artemi Panarin,8482661,Jesper Wallstedt,snap,63,-19,1551
+2026020599,136,1,REG,07:12,SEA,8476905,Chandler Stephenson,8478407,Vince Dunn,,,8477968,Alex Nedeljkovic,wrist,68,11,1551
+2026020599,206,1,REG,08:24,SJS,8476885,Jacob Trouba,,,,,8475831,Philipp Grubauer,slap,-47,32,1551
+2026020599,571,2,REG,04:28,SEA,8474586,Jordan Eberle,8477955,Jared McCann,8476905,Chandler Stephenson,8477968,Alex Nedeljkovic,wrist,-84,0,1451
+2026020599,605,2,REG,07:58,SJS,8484801,Macklin Celebrini,8475200,Dmitry Orlov,8484227,Will Smith,8475831,Philipp Grubauer,slap,76,-28,1541
+2026020599,737,2,REG,18:45,SJS,8480748,Kiefer Sherwood,8475200,Dmitry Orlov,8476885,Jacob Trouba,8475831,Philipp Grubauer,slap,63,23,1541
+2026020599,987,3,REG,16:57,SJS,8484227,Will Smith,8484801,Macklin Celebrini,,,8475831,Philipp Grubauer,wrist,-58,-19,1551
+2026020599,1023,3,REG,19:30,SJS,8480748,Kiefer Sherwood,8477498,Darnell Nurse,,,,,wrist,72,40,1560
+2026020600,155,1,REG,08:11,ANA,8483445,Cutter Gauthier,8480068,Ryan Poehling,,,8479394,Carter Hart,snap,55,-15,1551
+2026020600,359,1,REG,15:54,ANA,8483445,Cutter Gauthier,8481754,Nikita Nesterenko,,,8479394,Carter Hart,wrist,67,-1,1551
+2026020600,252,1,REG,16:54,VGK,8476881,Tomas Hertl,8478483,Mitch Marner,,,8478024,Ville Husso,backhand,-82,2,1541
+2026020600,1025,3,REG,18:12,ANA,8484153,Leo Carlsson,8483445,Cutter Gauthier,,,,,wrist,80,-2,0651
+2026020601,438,1,REG,18:18,FLA,8477933,Sam Reinhart,8479314,Matthew Tkachuk,8477495,Seth Jones,8476883,Andrei Vasilevskiy,wrist,-66,10,1451
+2026020601,478,2,REG,00:37,FLA,8480801,Brady Tkachuk,8477493,Aleksander Barkov,8479314,Matthew Tkachuk,8476883,Andrei Vasilevskiy,wrist,67,13,1451
+2026020601,724,2,REG,11:40,FLA,8477409,Carter Verhaeghe,8479314,Matthew Tkachuk,8475179,Dmitry Kulikov,8476883,Andrei Vasilevskiy,wrist,83,-24,1551
+2026020601,814,2,REG,17:52,TBL,8474590,John Carlson,8476453,Nikita Kucherov,8477404,Jake Guentzel,8474593,Jacob Markstrom,slap,-41,-13,1541
+2026020601,922,3,REG,05:41,FLA,8473419,Brad Marchand,8477409,Carter Verhaeghe,8477932,Aaron Ekblad,8476883,Andrei Vasilevskiy,wrist,-67,-19,1451
+2026020602,70,1,REG,01:35,BOS,8478401,Pavel Zacha,8477956,David Pastrnak,8483017,Frederic Brunet,8473575,Semyon Varlamov,backhand,71,0,1551
+2026020602,233,1,REG,11:30,NYI,8481601,Simon Holmstrom,8485366,Matthew Schaefer,8478445,Mathew Barzal,8480022,Michael DiPietro,snap,-76,23,1541
+2026020602,308,1,REG,13:17,BOS,8485395,James Hagens,8479999,Casey Mittelstadt,8481219,Jonathan Aspirot,8473575,Semyon Varlamov,snap,65,-19,1551
+2026020602,621,2,REG,08:27,BOS,8478401,Pavel Zacha,8479987,Morgan Geekie,8477956,David Pastrnak,8473575,Semyon Varlamov,slap,-53,-10,1451
+2026020602,862,3,REG,03:07,BOS,8483489,Fraser Minten,8480355,Mark Kastelic,,,8473575,Semyon Varlamov,snap,81,2,1551
+2026020602,1025,3,REG,16:27,NYI,8481711,Matias Maccelli,8476917,Adam Pelech,8476429,Scott Mayfield,8480022,Michael DiPietro,snap,-80,3,1551
+2026020602,1030,3,REG,16:49,BOS,8481219,Jonathan Aspirot,8483505,Matthew Poitras,,,8486136,Joshua Kotai,snap,29,37,1551
+2026020603,346,1,REG,15:19,BUF,8479420,Tage Thompson,8484145,Zach Benson,,,8476945,Connor Hellebuyck,wrist,74,3,1551
+2026020603,352,1,REG,15:30,BUF,8482659,Josh Doan,8479420,Tage Thompson,8482803,Olen Zellweger,8476945,Connor Hellebuyck,bat,76,-1,1551
+2026020603,524,2,REG,05:19,NJD,8481721,Arseny Gritsyuk,8479407,Jesper Bratt,,,8481551,Colten Ellis,wrist,83,6,1551
+2026020603,811,3,REG,02:57,BUF,8482659,Josh Doan,8479420,Tage Thompson,8482803,Olen Zellweger,8476945,Connor Hellebuyck,wrist,68,-9,1551
+2026020603,949,3,REG,12:41,BUF,8479359,Beck Malenstyn,8475842,Sam Carrick,,,8476945,Connor Hellebuyck,wrist,77,1,1551
+2026020603,982,3,REG,14:53,BUF,8479420,Tage Thompson,8480839,Rasmus Dahlin,8482659,Josh Doan,8476945,Connor Hellebuyck,wrist,66,-17,1551
+2026020604,170,1,REG,08:06,MTL,8482775,Oliver Kapanen,8477946,Dylan Larkin,,,8476932,Anthony Stolarz,snap,-57,-3,1551
+2026020604,202,1,REG,08:38,TOR,8479520,Brandon Duhaime,8478057,Dakota Joshua,8476927,Teddy Blueger,8482487,Jakub Dobes,snap,82,-5,1551
+2026020604,677,2,REG,13:36,MTL,8480018,Nick Suzuki,8483457,Lane Hutson,8481540,Cole Caufield,8476932,Anthony Stolarz,snap,86,-10,1551
+2026020604,997,3,REG,18:00,TOR,8479318,Auston Matthews,8477939,William Nylander,8480893,Kirill Marchenko,8482487,Jakub Dobes,snap,87,-2,0651
+2026020604,1103,4,OT,02:44,MTL,8482737,Zachary Bolduc,8483457,Lane Hutson,8480018,Nick Suzuki,8476932,Anthony Stolarz,snap,85,-8,1331
+2026020605,86,1,REG,01:41,WSH,8477949,Alex Tuch,8478440,Dylan Strome,8480873,Rasmus Sandin,8482982,Jet Greaves,wrist,-82,2,1441
+2026020605,151,1,REG,02:39,CBJ,8476923,Damon Severson,8478460,Zach Werenski,8482720,Matthew Knies,8480313,Logan Thompson,slap,31,5,1441
+2026020605,144,1,REG,06:28,CBJ,8482660,Kent Johnson,8483432,Luca Del Bel Belluz,8482720,Matthew Knies,8480313,Logan Thompson,backhand,80,2,1551
+2026020605,247,1,REG,11:23,CBJ,8483432,Luca Del Bel Belluz,8482705,Cole Sillinger,8477501,Valeri Nichushkin,8480313,Logan Thompson,snap,87,0,1551
+2026020605,546,2,REG,06:04,WSH,8480873,Rasmus Sandin,8478440,Dylan Strome,8471214,Alex Ovechkin,8482982,Jet Greaves,snap,64,12,1551
+2026020605,583,2,REG,08:59,WSH,8477949,Alex Tuch,8479400,Pierre-Luc Dubois,8484873,Cole Hutson,8482982,Jet Greaves,tip-in,80,0,1451
+2026020605,621,2,REG,12:17,WSH,8477949,Alex Tuch,8484999,Ilya Protas,8480043,Timothy Liljegren,8482982,Jet Greaves,snap,81,-7,1551
+2026020605,659,2,REG,14:53,WSH,8481656,Aliaksei Protas,8479400,Pierre-Luc Dubois,,,8482982,Jet Greaves,snap,62,26,1551
+2026020605,949,3,REG,13:09,CBJ,8482660,Kent Johnson,8482720,Matthew Knies,8479371,Dante Fabbro,8480313,Logan Thompson,snap,70,20,1551
+2026020605,256,3,REG,18:26,WSH,8480873,Rasmus Sandin,,,,,,,snap,97,-12,0651
+2026020606,326,1,REG,13:38,PIT,8481725,Elmer Soderblom,8481582,Nick Robertson,8483565,Nick Blankenburg,8481611,Pyotr Kochetkov,snap,70,-14,1551
+2026020606,376,1,REG,17:54,CAR,8477940,Nikolaj Ehlers,8480817,K'Andre Miller,8473533,Jordan Staal,8481668,Arturs Silovs,snap,-87,13,1551
+2026020606,604,2,REG,10:58,CAR,8480830,Andrei Svechnikov,8478427,Sebastian Aho,8476906,Shayne Gostisbehere,8481668,Arturs Silovs,slap,63,-23,1451
+2026020606,629,2,REG,12:59,PIT,8483487,Rutger McGroarty,8471724,Kris Letang,8482758,Ville Koivunen,8481611,Pyotr Kochetkov,snap,-57,-3,1541
+2026020606,676,2,REG,16:38,CAR,8480762,Eric Robinson,8476958,Jaccob Slavin,8476921,Jordan Martinook,8481668,Arturs Silovs,wrist,78,5,1551
+2026020606,824,3,REG,07:16,CAR,8482702,Logan Stankoven,8475791,Taylor Hall,8477940,Nikolaj Ehlers,8481668,Arturs Silovs,wrist,-80,6,1451
+2026020606,831,3,REG,07:36,CAR,8476921,Jordan Martinook,,,,,8481668,Arturs Silovs,wrist,-66,5,1551
+2026020606,943,3,REG,12:38,CAR,8482093,Seth Jarvis,,,,,8481668,Arturs Silovs,backhand,-82,7,1551
+2026020606,984,3,REG,15:48,CAR,8476906,Shayne Gostisbehere,8482093,Seth Jarvis,8480817,K'Andre Miller,8481668,Arturs Silovs,wrist,0,-29,1551
+2026020606,1011,3,REG,18:29,CAR,8482809,Jackson Blake,8475791,Taylor Hall,,,8481668,Arturs Silovs,backhand,-85,-2,1551
+2026020607,933,3,REG,10:38,NSH,8482145,Mavrik Bourque,8476869,Brady Skjei,8477021,Alexander Kerfoot,8485545,Michal Postava,wrist,62,-18,1451
+2026020607,940,3,REG,11:31,DET,8481607,Albert Johansson,8479337,Alex DeBrincat,8481523,Kirby Dach,8477424,Juuse Saros,snap,-79,-6,1551
+2026020607,405,3,REG,12:26,NSH,8476887,Filip Forsberg,8483524,Shane Wright,,,8485545,Michal Postava,wrist,64,0,1551
+2026020607,1040,3,REG,18:52,NSH,8479525,Ross Colton,8480835,Jack Drury,,,,,wrist,51,6,0651
+2026020608,87,1,REG,02:23,WPG,8479393,Noah Gregor,8479983,Mario Ferraro,8479973,Stuart Skinner,8482661,Jesper Wallstedt,wrist,83,-7,1551
+2026020608,109,1,REG,03:43,WPG,8482110,Dawson Mercer,8480049,Dylan Samberg,8482149,Cole Perfetti,8482661,Jesper Wallstedt,wrist,82,-8,1551
+2026020608,687,2,REG,15:30,MIN,8480800,Quinn Hughes,,,,,8479973,Stuart Skinner,wrist,68,2,1551
+2026020608,738,2,REG,19:44,MIN,8481557,Matt Boldy,8478864,Kirill Kaprizov,8482122,Brock Faber,8479973,Stuart Skinner,slap,61,13,1551
+2026020608,978,3,REG,15:41,WPG,8480289,Morgan Barron,8478398,Kyle Connor,8480145,Neal Pionk,8482661,Jesper Wallstedt,wrist,82,4,1451
+2026020609,661,2,REG,11:19,VAN,8478444,Brock Boeser,8482079,Marco Rossi,,,8481692,Dustin Wolf,snap,-61,-3,1551
+2026020609,737,2,REG,16:22,CGY,8483495,Simon Nemec,8482679,Matt Coronato,8484860,Matvei Gridin,8482447,Leevi Meriläinen,snap,47,-5,1451
+2026020609,970,3,REG,13:35,CGY,8478136,Jake Middleton,8480028,Morgan Frost,8483495,Simon Nemec,8482447,Leevi Meriläinen,wrist,-32,-37,1551
+2026020610,481,1,REG,19:04,LAK,8477942,Kevin Fiala,8476979,Erik Gustafsson,8482124,Quinton Byfield,8478872,Karel Vejmelka,slap,-63,-21,1441
+2026020610,774,2,REG,15:56,LAK,8477942,Kevin Fiala,8476341,Anton Forsberg,,,8478872,Karel Vejmelka,backhand,84,-5,1551
+2026020610,946,3,REG,07:54,LAK,8477960,Adrian Kempe,8482155,Alex Laferriere,8478550,Artemi Panarin,8478872,Karel Vejmelka,snap,-84,3,1451
+2026020610,1064,3,REG,16:28,LAK,8477960,Adrian Kempe,8478550,Artemi Panarin,8475208,Brian Dumoulin,,,snap,-38,28,0651
+2026020611,59,1,REG,00:32,VGK,8476448,William Karlsson,8484803,Trevor Connelly,8478483,Mitch Marner,8477968,Alex Nedeljkovic,wrist,-81,-1,1551
+2026020611,418,1,REG,17:55,VGK,8478403,Jack Eichel,8477964,Ivan Barbashev,8477447,Shea Theodore,8477968,Alex Nedeljkovic,wrist,-54,14,1551
+2026020611,457,2,REG,01:42,SJS,8476885,Jacob Trouba,8477505,Alexander Wennberg,8486103,Ivar Stenberg,8478499,Adin Hill,slap,-35,-4,1551
+2026020611,592,2,REG,08:00,SJS,8484227,Will Smith,8484152,Luca Cagnoni,8484801,Macklin Celebrini,8478499,Adin Hill,wrist,-83,7,1551
+2026020611,617,2,REG,10:28,VGK,8477447,Shea Theodore,8476881,Tomas Hertl,8483890,Braeden Bowman,8477968,Alex Nedeljkovic,wrist,52,4,1551
+2026020611,900,3,REG,13:07,SJS,8475726,Tyler Toffoli,8477498,Darnell Nurse,8477505,Alexander Wennberg,8478499,Adin Hill,tip-in,82,6,1551
+2026020611,505,5,SO,00:00,SJS,8484801,Macklin Celebrini,,,,,8478499,Adin Hill,wrist,78,-2,1010
+2026020612,883,3,REG,06:12,CHI,8477479,Tyler Bertuzzi,8484390,Roman Kantserov,8482807,Ethan Del Mastro,8479361,Joseph Woll,wrist,-52,0,1551
+2026020612,1012,3,REG,16:45,PHI,8484142,Denver Barkey,8482159,Tyson Foerster,8477499,Rasmus Ristolainen,8481519,Spencer Knight,wrist,72,5,1551
+2026020612,1020,3,REG,17:21,CHI,8483493,Frank Nazar,8484197,Oliver Moore,8482176,Wyatt Kaiser,8479361,Joseph Woll,wrist,-63,-15,1551
+2026020612,1041,3,REG,19:12,CHI,8483493,Frank Nazar,8484390,Roman Kantserov,8481568,Alex Vlasic,,,wrist,-35,12,0651
+2026020613,101,1,REG,00:26,EDM,8481617,Vasily Podkolzin,8478402,Connor McDavid,8477934,Leon Draisaitl,8475660,Cam Talbot,snap,-82,-2,1551
+2026020613,399,1,REG,18:01,CBJ,8482720,Matthew Knies,8483432,Luca Del Bel Belluz,8475745,Charlie Coyle,8482221,Devon Levi,wrist,76,1,1451
+2026020613,815,3,REG,03:17,EDM,8481617,Vasily Podkolzin,8478402,Connor McDavid,8477934,Leon Draisaitl,8475660,Cam Talbot,snap,-79,-13,1551
+2026020613,822,3,REG,03:51,CBJ,8482705,Cole Sillinger,8480806,Isac Lundeström,,,8482221,Devon Levi,tip-in,80,2,1551
+2026020613,921,3,REG,11:31,EDM,8486161,Owen Michaels,8483512,Matt Savoie,,,8475660,Cam Talbot,slap,-71,11,1551
+2026020613,1014,3,REG,19:21,CBJ,8482720,Matthew Knies,8478856,Conor Garland,8476923,Damon Severson,8482221,Devon Levi,tip-in,78,12,1560
+2026020613,1042,4,OT,01:21,EDM,8478402,Connor McDavid,8477934,Leon Draisaitl,8480803,Evan Bouchard,8475660,Cam Talbot,backhand,74,3,1431
+2026020614,196,1,REG,10:08,NYR,8482666,Scott Morrow,,,,,8480981,Joel Hofer,wrist,-34,40,1551
+2026020614,323,1,REG,14:57,NYR,8481604,Pavel Dorofeyev,8481789,Tye Kartye,8476468,J.T. Miller,8480981,Joel Hofer,wrist,-85,-4,1551
+2026020614,453,2,REG,04:04,STL,8483463,Aleksanteri Kaskimaki,8477402,Pavel Buchnevich,8482077,Dylan Holloway,8476914,Joonas Korpisalo,wrist,-53,-21,1551
+2026020614,641,2,REG,10:52,NYR,8482109,Alexis Lafrenière,8479323,Adam Fox,8476459,Mika Zibanejad,8480981,Joel Hofer,wrist,47,8,0651
+2026020614,940,3,REG,08:56,STL,8480459,Pius Suter,8480281,Alexey Toropchenko,8482077,Dylan Holloway,8476914,Joonas Korpisalo,tip-in,86,-4,1551
+2026020614,1142,3,REG,19:50,NYR,8476468,J.T. Miller,8482109,Alexis Lafrenière,8476459,Mika Zibanejad,,,wrist,-62,-18,1560
+2026020615,120,1,REG,05:28,DAL,8482740,Wyatt Johnston,8479351,Sam Steel,8478476,Kyle Capobianco,8484170,Jacob Fowler,snap,73,-17,1551
+2026020615,148,1,REG,07:23,MTL,8476875,Mike Matheson,8481540,Cole Caufield,8482737,Zachary Bolduc,8479979,Jake Oettinger,slap,-37,-25,1551
+2026020615,529,2,REG,09:16,DAL,8482740,Wyatt Johnston,8479351,Sam Steel,8478476,Kyle Capobianco,8484170,Jacob Fowler,snap,-79,-9,1551
+2026020615,729,3,REG,06:02,MTL,8476981,Josh Anderson,8478851,Alexandre Carrier,8476479,Phillip Danault,8479979,Jake Oettinger,snap,-72,-10,1551
+2026020615,961,4,OT,04:51,MTL,8482737,Zachary Bolduc,8482775,Oliver Kapanen,8483457,Lane Hutson,8479979,Jake Oettinger,snap,61,7,1331
+2026020616,98,1,REG,03:50,BOS,8483489,Fraser Minten,8485395,James Hagens,,,8474596,Jake Allen,wrist,-73,-7,1551
+2026020616,414,1,REG,16:14,NJD,8476462,Dougie Hamilton,8482146,Luke Evangelista,8481721,Arseny Gritsyuk,8480022,Michael DiPietro,slap,36,11,1451
+2026020616,598,2,REG,06:38,BOS,8482177,Marat Khusnutdinov,8483505,Matthew Poitras,,,8474596,Jake Allen,wrist,79,14,1551
+2026020616,355,2,REG,11:27,BOS,8483505,Matthew Poitras,8482177,Marat Khusnutdinov,8482175,JJ Peterka,8474596,Jake Allen,wrist,71,5,1551
+2026020616,760,2,REG,19:31,BOS,8477956,David Pastrnak,8479325,Charlie McAvoy,8478401,Pavel Zacha,8474596,Jake Allen,wrist,40,-12,1541
+2026020617,133,1,REG,06:35,OTT,8477444,Andre Burakovsky,8481596,Shane Pinto,8480208,Drake Batherson,8473575,Semyon Varlamov,snap,-72,-2,1551
+2026020617,551,2,REG,01:25,NYI,8483441,Quinn Finley,8482516,Matthew Kessel,8476419,Jean-Gabriel Pageau,8476999,Linus Ullmark,backhand,-85,-1,1551
+2026020617,667,2,REG,08:57,NYI,8481237,Kyle MacLean,8475231,Casey Cizikas,,,8476999,Linus Ullmark,snap,-77,-24,1551
+2026020618,90,1,REG,02:55,ANA,8475798,Mikael Granlund,,,,,8475809,Scott Wedgewood,snap,61,-10,1541
+2026020618,379,2,REG,00:24,COL,8477492,Nathan MacKinnon,8480039,Martin Necas,8480069,Cale Makar,8478024,Ville Husso,tip-in,80,4,1551
+2026020618,389,2,REG,01:17,ANA,8483482,Tristan Luneau,8484153,Leo Carlsson,8483445,Cutter Gauthier,8475809,Scott Wedgewood,snap,-59,-18,1551
+2026020618,706,2,REG,17:33,COL,8475754,Brock Nelson,8470613,Brent Burns,,,8478024,Ville Husso,backhand,79,-2,1451
+2026020618,757,3,REG,01:13,ANA,8484153,Leo Carlsson,8481563,Drew Helleson,8483490,Pavel Mintyukov,8475809,Scott Wedgewood,snap,53,26,1551
+2026020618,958,3,REG,16:19,ANA,8483445,Cutter Gauthier,8484153,Leo Carlsson,8484859,Stian Solberg,8475809,Scott Wedgewood,slap,58,-14,1551
+2026020618,995,3,REG,19:34,COL,8477492,Nathan MacKinnon,8475754,Brock Nelson,8476455,Gabriel Landeskog,8480843,Lukas Dostal,slap,-54,-25,0651
+2026020619,232,1,REG,12:53,MIN,8475220,Marcus Foligno,8483525,Danila Yurov,8482641,Matt Kiersted,8479394,Carter Hart,wrist,-87,-4,1541
+2026020619,605,2,REG,07:05,MIN,8483478,Rieger Lorenz,8477451,Ryan Hartman,8482641,Matt Kiersted,8479394,Carter Hart,tip-in,77,-7,1551
+2026020619,688,2,REG,13:29,VGK,8475913,Mark Stone,8478403,Jack Eichel,8478483,Mitch Marner,8479406,Filip Gustavsson,tip-in,-83,1,1541
+2026020619,745,2,REG,18:04,MIN,8485702,Maxim Shabanov,8481557,Matt Boldy,8478864,Kirill Kaprizov,8479394,Carter Hart,wrist,73,7,1451
+2026020619,857,3,REG,06:55,VGK,8476448,William Karlsson,8477447,Shea Theodore,8475913,Mark Stone,8479406,Filip Gustavsson,deflected,83,3,1551
+2026020619,981,3,REG,16:20,VGK,8483890,Braeden Bowman,8476881,Tomas Hertl,8481534,Raphael Lavoie,8479406,Filip Gustavsson,backhand,82,-4,1551
+2026020619,1039,4,OT,00:32,MIN,8481557,Matt Boldy,8480800,Quinn Hughes,8478864,Kirill Kaprizov,8479394,Carter Hart,snap,82,-6,1331
+2026020620,587,2,REG,09:04,BUF,8479420,Tage Thompson,,,,,8485545,Michal Postava,wrist,-62,-6,1551
+2026020620,735,2,REG,16:25,DET,8482078,Lucas Raymond,8479337,Alex DeBrincat,8485545,Michal Postava,8481551,Colten Ellis,wrist,77,-23,1551
+2026020620,746,2,REG,17:17,DET,8483464,Marco Kasper,8482762,Simon Edvinsson,8477456,J.T. Compher,8481551,Colten Ellis,wrist,69,17,1551
+2026020620,763,2,REG,18:11,DET,8484471,Emmitt Finnie,,,,,8481551,Colten Ellis,wrist,77,0,1551
+2026020620,909,3,REG,09:34,DET,8482078,Lucas Raymond,,,,,8481551,Colten Ellis,wrist,-68,21,1551
+2026020620,971,3,REG,13:53,BUF,8484145,Zach Benson,8482803,Olen Zellweger,8482659,Josh Doan,8485545,Michal Postava,tip-in,85,2,1551
+2026020620,1024,3,REG,18:02,DET,8477429,Andrew Copp,8481523,Kirby Dach,8475279,Ben Chiarot,,,wrist,-41,-36,1560
+2026020620,1046,3,REG,19:14,DET,8483464,Marco Kasper,8482802,Carter Mazur,8481542,Moritz Seider,,,wrist,1,-16,1560
+2026020621,678,2,REG,11:35,NSH,8474600,Roman Josi,8474564,Steven Stamkos,8476539,Jonathan Marchessault,8481033,Akira Schmid,slap,-52,-11,1541
+2026020621,750,2,REG,16:11,FLA,8477493,Aleksander Barkov,8477933,Sam Reinhart,8477495,Seth Jones,8481020,Justus Annunen,snap,63,14,1451
+2026020621,823,3,REG,01:17,FLA,8478859,Niko Mikkola,8477935,Sam Bennett,8477409,Carter Verhaeghe,8481020,Justus Annunen,snap,-64,9,1551
+2026020621,948,3,REG,11:04,NSH,8480835,Jack Drury,8477021,Alexander Kerfoot,8476869,Brady Skjei,8481033,Akira Schmid,deflected,73,-6,1451
+2026020621,1137,4,OT,02:44,FLA,8482113,Anton Lundell,8473419,Brad Marchand,,,8481020,Justus Annunen,snap,80,14,1331
+2026020622,61,1,REG,00:37,EDM,8478402,Connor McDavid,8477934,Leon Draisaitl,8480803,Evan Bouchard,8480313,Logan Thompson,snap,62,4,1551
+2026020622,107,1,REG,03:35,WSH,8484999,Ilya Protas,8484186,Ryan Leonard,8478911,Matt Roy,8477465,Tristan Jarry,backhand,-78,-11,1551
+2026020622,235,1,REG,08:02,EDM,8480803,Evan Bouchard,8478402,Connor McDavid,8477934,Leon Draisaitl,8480313,Logan Thompson,slap,42,-11,1541
+2026020622,417,1,REG,16:41,WSH,8478463,Anthony Beauvillier,8481656,Aliaksei Protas,8482088,Justin Sourdif,8477465,Tristan Jarry,snap,-80,11,1551
+2026020622,892,3,REG,01:15,WSH,8479345,Jakob Chychrun,8478440,Dylan Strome,8471214,Alex Ovechkin,8477465,Tristan Jarry,snap,-84,-12,1451
+2026020622,158,3,REG,19:22,WSH,8481656,Aliaksei Protas,8476880,Tom Wilson,,,,,snap,-86,3,0651
+2026020623,132,1,REG,06:02,CAR,8480762,Eric Robinson,8480817,K'Andre Miller,8476873,Mark Jankowski,8476883,Andrei Vasilevskiy,tip-in,-79,-4,1551
+2026020623,330,1,REG,13:14,CAR,8478427,Sebastian Aho,8482093,Seth Jarvis,8480830,Andrei Svechnikov,8476883,Andrei Vasilevskiy,snap,-68,-9,1451
+2026020623,520,2,REG,00:10,CAR,8475791,Taylor Hall,8482702,Logan Stankoven,,,8476883,Andrei Vasilevskiy,snap,83,9,1551
+2026020623,540,2,REG,02:01,CAR,8480817,K'Andre Miller,8480830,Andrei Svechnikov,,,8476883,Andrei Vasilevskiy,snap,52,18,1551
+2026020623,565,2,REG,04:33,CAR,8478970,Jalen Chatfield,8482809,Jackson Blake,8482702,Logan Stankoven,8483710,Dennis Hildeby,snap,54,23,1551
+2026020623,722,2,REG,16:08,TBL,8478519,Anthony Cirelli,8474590,John Carlson,8476453,Nikita Kucherov,8481611,Pyotr Kochetkov,tip-in,-79,2,1541
+2026020623,809,3,REG,02:02,TBL,8482518,Lucas Mercuri,8479705,Jeffrey Viel,8475167,Victor Hedman,8481611,Pyotr Kochetkov,snap,83,-3,1551
+2026020623,257,3,REG,19:13,CAR,8482093,Seth Jarvis,8477940,Nikolaj Ehlers,8478970,Jalen Chatfield,,,wrist,-20,34,0651
+2026020624,77,1,REG,01:56,SJS,8478975,Mason Marchment,8480891,Michael Kesselring,8475200,Dmitry Orlov,8479973,Stuart Skinner,tip-in,80,-1,1551
+2026020624,147,1,REG,07:09,SJS,8484227,Will Smith,8477505,Alexander Wennberg,8484801,Macklin Celebrini,8479973,Stuart Skinner,slap,79,21,1541
+2026020624,166,1,REG,08:33,SJS,8475200,Dmitry Orlov,8477505,Alexander Wennberg,8480748,Kiefer Sherwood,8479973,Stuart Skinner,wrist,82,-3,1551
+2026020624,544,2,REG,05:31,SJS,8484801,Macklin Celebrini,8477498,Darnell Nurse,8484152,Luca Cagnoni,8479973,Stuart Skinner,wrist,-62,-5,1551
+2026020624,551,2,REG,05:56,SJS,8475726,Tyler Toffoli,8477505,Alexander Wennberg,8480748,Kiefer Sherwood,8479973,Stuart Skinner,snap,-82,-16,1551
+2026020625,93,1,REG,02:55,LAK,8478550,Artemi Panarin,8476979,Erik Gustafsson,8477960,Adrian Kempe,8480947,Kevin Lankinen,slap,80,27,1551
+2026020625,154,1,REG,07:32,VAN,8483499,Liam Ohgren,8478444,Brock Boeser,,,8476341,Anton Forsberg,wrist,-53,4,1551
+2026020625,373,1,REG,16:59,VAN,8482055,Drew O'Connor,8481024,Linus Karlsson,8484240,Tom Willander,8476341,Anton Forsberg,wrist,-59,8,1551
+2026020625,815,3,REG,03:19,LAK,8477960,Adrian Kempe,8475692,Mats Zuccarello,8482155,Alex Laferriere,8480947,Kevin Lankinen,snap,71,1,1551
+2026020625,931,3,REG,11:11,LAK,8474563,Drew Doughty,8476441,Joel Edmundson,8475287,Erik Haula,8480947,Kevin Lankinen,slap,38,-4,1551
