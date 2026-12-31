@@ -4081,3 +4081,9 @@ game,event,period,ptype,time,team,sid,scorer,a1id,a1,a2id,a2,gid,goalie,shot,x,y
 2026020636,729,2,REG,15:12,ANA,8481538,Judd Caulfield,8480068,Ryan Poehling,,,8476932,Anthony Stolarz,wrist,-75,4,1541
 2026020636,736,2,REG,16:11,TOR,8486067,Gavin McKenna,8477939,William Nylander,8480893,Kirill Marchenko,8480843,Lukas Dostal,wrist,88,-3,1541
 2026020636,555,3,REG,16:47,TOR,8477426,Nick Paul,8486067,Gavin McKenna,,,,,backhand,-9,28,1560
+2026020637,559,2,REG,04:03,NYI,8482476,Emil Heineman,8475170,Brayden Schenn,8485366,Matthew Schaefer,8480313,Logan Thompson,snap,-84,-4,1551
+2026020637,675,2,REG,13:13,NYI,8476419,Jean-Gabriel Pageau,8476917,Adam Pelech,8476429,Scott Mayfield,8480313,Logan Thompson,snap,-87,-7,1551
+2026020637,708,2,REG,15:49,WSH,8479400,Pierre-Luc Dubois,8480796,Martin Fehérváry,8481656,Aliaksei Protas,8478009,Ilya Sorokin,tip-in,80,7,1551
+2026020637,752,3,REG,09:45,WSH,8477949,Alex Tuch,8484999,Ilya Protas,,,8478009,Ilya Sorokin,backhand,-81,1,1551
+2026020637,1055,3,REG,12:18,WSH,8479400,Pierre-Luc Dubois,8484999,Ilya Protas,8484873,Cole Hutson,8478009,Ilya Sorokin,wrist,-74,-1,1541
+2026020637,1130,3,REG,18:19,WSH,8481656,Aliaksei Protas,8476880,Tom Wilson,8479400,Pierre-Luc Dubois,,,wrist,-63,-5,1560
