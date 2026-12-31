@@ -1,0 +1,494 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NHL Team History</title>
+<style>
+:root{--bg:#fff;--fg:#14181f;--mut:#5d6675;--line:#e2e6ec;--card:#f6f8fa;--c1:#0b63ce;--c2:#d9620b}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 12px}h2{font-size:16px;margin:24px 0 8px}
+select,button{max-width:100%;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button[aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card b{display:block;font-size:20px;margin-top:2px}.card span,.mut{color:var(--mut);font-size:12px}
+svg{width:100%;height:auto;display:block}.wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:var(--card);cursor:pointer}
+#glist th{cursor:default}#stand th{cursor:default}#glist tr[data-id]{cursor:pointer}#glist tr.open{background:#e3effd}#glist tr.det>td{white-space:normal;padding:0}
+.det-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff;text-align:left}
+.det-box h3{font-size:14px;margin:0}.det-box h4{margin:12px 0 4px;font-size:12px;color:var(--mut);text-transform:uppercase}
+.ev{display:grid;grid-template-columns:44px 30px 1fr;gap:6px;padding:4px 0;border-top:1px solid var(--line);align-items:start}
+.ev img.logo{margin:0}.tag{display:inline-block;background:var(--fg);color:#fff;border-radius:4px;padding:0 5px;font-size:11px;margin-left:4px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 20px}
+table th,table td{cursor:default}#h2h th,#seasons th{cursor:pointer}
+#periods td:first-child,#shots td:first-child,#strength td:first-child{text-align:left}
+#gwrap{display:flex}#gwrap>#gbars{flex:1;min-width:0}#yl,#yr{flex:none;width:30px}#yl svg,#yr svg{width:30px}#stand td:nth-child(2),#stand th:nth-child(2){text-align:left}#stand tr[data-team]{cursor:pointer}#stand tr.on{background:#e3effd}#stand tr.on2{background:#fdeedd}#glist td,#glist th{text-align:left}
+#tip,#tip2{min-height:20px}
+img.logo{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px}
+#big{width:64px;height:64px}#big2{width:44px;height:44px}
+label{max-width:100%}label select{max-width:calc(100vw - 110px)}
+.scroll{overflow-x:auto}.scroll svg{width:auto;max-width:none}
+h2 select{font-weight:400;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chips button,.chips select{padding:3px 8px;font-size:12px}
+.rink{max-width:560px;margin:4px 0;cursor:pointer}.det-box table th,.det-box table td{padding:4px 8px}.det-box th{position:static}
+#matrix td{text-align:center;cursor:pointer;min-width:74px}#matrix th{cursor:default;text-align:center}#matrix th:first-child{text-align:left;position:sticky;left:0;z-index:2}#matrix td:first-child{text-align:left;position:sticky;left:0;background:var(--card);cursor:default;font-weight:600}#matrix td small{display:block;color:var(--mut)}#matrix td.on{outline:2px solid var(--fg);outline-offset:-2px}#matrix .sep{border-left:2px solid var(--mut)}
+.grow{display:grid;grid-template-columns:minmax(90px,150px) 1fr minmax(96px,auto);gap:8px;align-items:center;margin:5px 0}.track{position:relative;height:14px;background:var(--card);border-radius:4px}.track i{display:block;height:100%;border-radius:4px;background:var(--c1)}.track u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg)}.grow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.vs{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0;color:#fff;font-size:12px;font-weight:600}.vs div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+</style></head><body>
+<h1>NHL Team History</h1>
+<div class="bar"><img id="big" class="logo" alt=""><select id="team" aria-label="Team"></select>
+<button id="reg">Regular season</button><button id="po">Playoffs</button> <button id="both">Combined</button>
+<span role="group" aria-label="Venue"><button id="v-all">All games</button> <button id="v-home">Home</button> <button id="v-away">Away</button></span>
+</div>
+<div class="bar" style="margin-top:8px"><label>Seasons <select id="from" aria-label="First season"></select></label><label>to <select id="to" aria-label="Last season"></select></label><button id="all">All seasons</button></div>
+<div class="bar" style="margin-top:12px" role="group" aria-label="View"><button id="v-cum">Cumulative Records</button><button id="v-games">Game-by-Game Records</button><button id="v-season">Season Charts</button><button id="v-score">Scoring Patterns</button><button id="v-div">Conferences &amp; Divisions</button></div>
+<div id="sbar" class="bar" style="margin-top:8px" hidden><label>Season <select id="season"></select></label><label>Standings show <select id="smetric"></select></label><label>Compare <select id="scmp"></select></label></div>
+<div class="cards" id="cards"></div>
+<div id="season-view" hidden><h2 id="gbt"></h2><p class="mut">One pair of bars per game, with the opponent underneath (@ means a road game). Scroll sideways to see the whole season.</p>
+<div id="gwrap"><div id="yl"></div><div id="gbars" class="scroll"></div><div id="yr"></div></div><div id="tip3" class="mut"></div><div id="detail3"></div>
+<h2 id="rct"></h2><p class="mut">Every team, game by game. Hover or tap a line to identify it.</p><div id="race"></div><div id="tip4" class="mut"></div>
+<h2 id="stt"></h2><p class="mut">Tap a team to chart it.</p><div class="wrap" style="max-height:600px"><table id="stand"></table></div></div>
+<div id="games" hidden><h2>Game by game</h2><p class="mut">Tap a game to see its goals and penalties.</p><div class="bar"><label>Opponent <select id="gopp"></select></label></div><p id="gsum"></p>
+<div class="wrap" style="max-height:700px"><table id="glist"></table></div>
+<div class="bar" style="margin-top:8px"><button id="prev">Newer</button><span id="pg" class="mut"></span><button id="next">Older</button></div></div>
+<div id="score" hidden><h2 id="sct"></h2><p class="mut">Uses the team, season range, regular season or playoffs, and home or away choices above. Shootouts aren't counted.</p>
+<div class="cards" id="scards"></div>
+<h2>When goals are scored</h2><div class="bar"><label>Group by <select id="bin"><option value="1">Minute</option><option value="5" selected>5 minutes</option><option value="20">Period</option></select></label></div><div id="when"></div><div id="tip5" class="mut"></div>
+<h2>By period</h2><div class="wrap"><table id="periods"></table></div>
+<h2>By shot type</h2><p class="mut" id="shotnote"></p><div class="wrap"><table id="shots"></table></div>
+<h2>By game situation</h2><p class="mut" id="strnote"></p><div class="wrap"><table id="strength"></table></div></div>
+<div id="div-view" hidden>
+<div class="bar" style="margin-top:12px"><label>Show <select id="dseason"></select></label></div>
+<p class="mut" id="dnote"></p>
+<div id="dbody">
+<h2 id="tdt"></h2><p class="mut">The bar is this team. The black line is what the rest of the league managed against the same group.</p><div id="tdiv"></div>
+<h2>League-wide: who beat whom</h2><p class="mut">Read across: each row's record against each column. Blue is a winning record, orange a losing one. Games between two teams in the row's own group are left out, so a division against its own conference means the rest of that conference. Tap a square for the team-by-team detail.</p>
+<div class="wrap" style="max-height:640px"><table id="matrix"></table></div>
+<h2>Group against group</h2><div class="bar"><label>First <select id="ga"></select></label><label>against <select id="gb"></select></label></div><div id="duel"></div></div></div>
+<div id="cum">
+<h2 id="ct"></h2><div class="bar"><label>Show <select id="metric"></select></label><label>Compare <select id="cmp"></select></label><img id="big2" class="logo" alt=""></div><div id="chart"></div><div id="tip" class="mut"></div>
+<h2>Head-to-head</h2><div class="bar"><label>Opponent <select id="opp"></select></label></div>
+<p id="sum"></p><div id="combo" class="scroll"></div><div id="tip2" class="mut"></div><div class="wrap"><table id="h2h"></table></div>
+<h2>Season by season</h2><div class="wrap"><table id="seasons"></table></div>
+</div>
+<p class="mut" id="foot"></p>
+<script>/* fflate, MIT licence */!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";_e.deflate=xt,_e.deflateSync=zt,_e.inflate=St,_e.inflateSync=At,_e.gzip=Tt,_e.compress=Tt,_e.gzipSync=It,_e.compressSync=It,_e.gunzip=Ft,_e.gunzipSync=qt,_e.zlib=jt,_e.zlibSync=Gt,_e.unzlib=Bt,_e.unzlibSync=Ht,_e.gzip=Tt,_e.compress=Tt,_e.decompress=Vt,_e.decompressSync=Yt,_e.strToU8=tn,_e.strFromU8=nn,_e.zip=mn,_e.zipSync=bn,_e.unzip=Sn,_e.unzipSync=An;var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t,r,n=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads"),t=e.Worker,r=e.isMarkedAsUntransferable}catch(e){}_f.default=t?function(e,o,s,a){var u=!1,i=new t(e+n,{eval:!0}).on("error",function(e){return a(e,null)}).on("message",function(e){return a(null,e)}).on("exit",function(e){e&&!u&&a(Error("exited with code "+e),null)});return i.postMessage(s),i.postMessage=function(e,n){r&&n&&(n=n.filter(function(e){return!r(e)})),t.prototype.postMessage.call(i,e,n)},i.terminate=function(){return u=!0,t.prototype.terminate.call(i)},i}:function(e,t,r,n){setImmediate(function(){return n(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)});var o=function(){};return{terminate:o,postMessage:o}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a){var n=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return n.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],a(s,null)}else a(null,r)},n.postMessage(s),n};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var c=a(o,0),l=c.b,p=c.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],c=n-t[o],l=u[t[o]-1]++<<c,p=l|(1<<c)-1;l<=p;++l)a[v[l]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},D=function(t){return(t+7)/8|0},C=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,InvalidExtraField:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14,CommentTooLong:15};var T=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],I=function(t,n,r){var e=Error(n||T[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0,c=8*u,p=!e,v=r.i,d=p||2!=v,g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,T=r.m,U=r.n;if(!u||g&&!w)return p?new n(0):e.subarray(0,r.b||0);p&&(e=new n(3*u));var O=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}};do{if(!w){g=S(t,m,1);var F=S(t,m+1,3);if(m+=3,!F){var q=t[(V=D(m)+4)-4]|t[V-3]<<8,E=V+q;if(E>u){v&&I(0);break}d&&O(b+q),e.set(t.subarray(V,Math.min(E,V+e.length-b)),b),r.b=b+=q,r.p=m=8*E,r.f=g;continue}if(1==F)w=x,z=k,T=9,U=5;else if(2==F){var Z=S(t,m,31)+257,j=S(t,m+10,15)+4,G=Z+S(t,m+5,31)+1;m+=14;for(var $=new n(G),L=new n(19),B=0;B<j;++B)L[s[B]]=S(t,m+3*B,7);m+=3*j;var H=M(L),N=(1<<H)-1,P=y(L,H,1);for(B=0;B<G;){var V,Y=P[S(t,m,N)];if(m+=15&Y,(V=Y>>4)<16)$[B++]=V;else{var J=0,K=0;for(16==V?(K=3+S(t,m,3),m+=2,J=$[B-1]):17==V?(K=3+S(t,m,7),m+=3):18==V&&(K=11+S(t,m,127),m+=7);K--;)$[B++]=J}}var Q=$.subarray(0,Z),R=$.subarray(Z);T=M(Q),U=M(R),w=y(Q,T,1),z=y(R,U,1)}else I(1);if(m>c){v&&I(0);break}}d&&O(b+131072);for(var W=(1<<T)-1,X=(1<<U)-1,_=m;;_=m){var tt=(J=w[A(t,m)&W])>>4;if((m+=15&J)>c){v&&I(0);break}if(J||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[B=tt-257]))-1)+h[B],m+=it);var rt=z[A(t,m)&X],et=rt>>4;if(rt||I(3),m+=15&rt,R=l[et],et>3){var it=o[et];R+=A(t,m)&(1<<it)-1,m+=it}if(m>c){v&&I(0);break}d&&O(b+131072);var ot=b+nt;if(b<R){var st=f-R,at=Math.min(R,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-R]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=T,r.d=z,r.n=U)}while(!g&&(d||b<e.length));return b!=e.length&&p?C(e,0,b):e.subarray(0,b)},O=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},q=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(s<=1){var u=s&&i[0].s,h=new n(u+1);return h[u]=1,{t:h,l:1}}i.sort(function(t,n){return t.f-n.f}),i.push({s:-1,f:25001});var f=i[0],c=i[1],l=0,p=1,v=2;for(i[0]={s:-1,f:f.f+c.f,l:f,r:c};p!=s-1;)f=i[i[l].f<i[v].f?l++:v++],c=i[l!=p&&i[l].f<i[v].f?l++:v++],i[p++]={s:-1,f:f.f+c.f,l:f,r:c};var d=a[0].s;for(o=1;o<s;++o)a[o].s>d&&(d=a[o].s);var g=new r(d+1),y=E(i[p-1],g,0);if(y>e){o=0;var m=0,b=y-e,w=1<<b;for(a.sort(function(t,n){return g[n.s]-g[t.s]||t.f-n.f});o<s;++o){var x=a[o].s;if(!(g[x]>e))break;m+=w-(1<<y-g[x]),g[x]=e}for(m>>=b;m>0;){var z=a[o].s;g[z]<e?m-=1<<e-g[z]++-1:++o}for(;o>=0&&m;--o){var k=a[o].s;g[k]==e&&(--g[k],++m)}y=e}return{t:new n(g),l:y}},E=function(t,n,r){return-1==t.s?Math.max(E(t.l,n,r+1),E(t.r,n,r+1)):n[t.s]=r},Z=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},j=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},G=function(t,n,r){var e=r.length,i=D(n+2);t[i]=e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},$=function(t,n,e,a,u,h,f,c,l,p,v){O(n,v++,e),++u[256];for(var d=q(u,15),g=d.t,x=d.l,k=q(h,15),M=k.t,S=k.l,A=Z(g),D=A.c,C=A.n,T=Z(M),I=T.c,U=T.n,E=new r(19),$=0;$<D.length;++$)++E[31&D[$]];for($=0;$<I.length;++$)++E[31&I[$]];for(var L=q(E,7),B=L.t,H=L.l,N=19;N>4&&!B[s[N-1]];--N);var P,V,Y,J,K=p+5<<3,Q=j(u,m)+j(h,b)+f,R=j(u,g)+j(h,M)+f+14+3*N+j(E,B)+2*E[16]+3*E[17]+7*E[18];if(l>=0&&K<=Q&&K<=R)return G(n,v,t.subarray(l,l+p));if(O(n,v,1+(R<Q)),v+=2,R<Q){P=y(g,x,0),V=g,Y=y(M,S,0),J=M;var W=y(B,H,0);for(O(n,v,C-257),O(n,v+5,U-1),O(n,v+10,N-4),v+=14,$=0;$<N;++$)O(n,v+3*$,B[s[$]]);v+=3*N;for(var X=[D,I],_=0;_<2;++_){var tt=X[_];for($=0;$<tt.length;++$)O(n,v,W[rt=31&tt[$]]),v+=B[rt],rt>15&&(O(n,v,tt[$]>>5&127),v+=tt[$]>>12)}}else P=w,V=m,Y=z,J=b;for($=0;$<c;++$){var nt=a[$];if(nt>255){var rt;F(n,v,P[257+(rt=nt>>18&31)]),v+=V[rt+257],rt>7&&(O(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;F(n,v,Y[et]),v+=J[et],et>3&&(F(n,v,nt>>5&8191),v+=o[et])}else F(n,v,P[nt]),v+=V[nt]}return F(n,v,P[256]),v+V[256]},L=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),B=new n(0),H=function(t,s,a,u,h,c){var l=null==c.z?t.length:c.z,v=new n(u+l+5*(1+Math.ceil(l/7e3))+h),d=v.subarray(u,v.length-h),g=c.l,y=7&(c.r||0),m=c.w||0;if(s){y&&(d[0]=c.r>>3);for(var b=L[s-1],w=b>>13,x=8191&b,z=(1<<a)-1,k=c.p||new r(32768),M=c.h||new r(z+1),S=Math.ceil(a/3),A=2*S,T=function(n){return(t[n]^t[n+1]<<S^t[n+2]<<A)&z},I=new e(25e3),U=new r(288),O=new r(32),F=0,q=0,E=c.i||0,Z=0,j=m;E+2<l;++E){var B=T(E),H=32767&E,N=M[B];if(k[H]=N,M[B]=H,m<=E){var P=l-E;if((F>7e3||Z>24576)&&(P>423||!g)){y=$(t,d,0,I,U,O,q,Z,j,E-j,y),Z=F=q=0,j=E;for(var V=0;V<286;++V)U[V]=0;for(V=0;V<30;++V)O[V]=0}var Y=2,J=0,K=x,Q=H-N&32767;if(P>2&&B==T(E-Q))for(var R=Math.min(w,P)-1,W=Math.min(32767,E),X=Math.min(258,P);Q<=W&&--K&&H!=N;){if(t[E+Y]==t[E+Y-Q]){for(var _=0;_<X&&t[E+_]==t[E+_-Q];++_);if(_>Y){if(Y=_,J=Q,_>R)break;var tt=Math.min(Q,_-2),nt=0;for(V=0;V<tt;++V){var rt=E-Q+V&32767,et=rt-k[rt]&32767;et>nt&&(nt=et,N=rt)}}}Q+=(H=N)-(N=k[H])&32767}if(J){I[Z++]=268435456|f[Y]<<18|p[J];var it=31&f[Y],ot=31&p[J];q+=i[it]+o[ot],++U[257+it],++O[ot],m=E+Y,++F}else I[Z++]=t[E],++U[t[E]]}}for(E=Math.max(E,m);E<l;++E)I[Z++]=t[E],++U[t[E]];y=$(t,d,g,I,U,O,q,Z,j,E-j,y),g||(c.r=7&y|d[y/8|0]<<3,y-=7,c.h=M,c.p=k,c.i=E)}else{var st=Math.max(l,m+g);for(E=m;E<st;E+=65535){var at=E+65535;at>=l&&(d[y/8|0]=g,at=l),y=G(d,y+1,t.subarray(E,at))}c.i=l}return C(v,0,u+D(y)+h)},N=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),P=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=N[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},V=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},Y=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return H(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},J=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},K=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var c in n+=h,a.prototype)n+=";"+u+".prototype."+c+"="+a.prototype[c];else n+=h}else r[u]=a}return n},Q=[],R=function(n,r,e,i,o){if(!Q[i]){for(var s="",a={},u=0;u<n.length;++u)s=K(n[u],s,a);Q[i]={c:s,e:a}}var h=J({},Q[i].e);return(0,t.default)(Q[i].c+";$x$="+e+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];"+r+"}",i,h,o)},W=function(){return[n,r,e,i,o,s,h,l,x,k,v,T,y,M,S,A,D,C,I,U,At,et,it]},X=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,L,B,y,O,F,q,E,Z,j,G,$,D,C,H,Y,zt,et]},_=function(){return[lt,dt,ft,P,N]},tt=function(){return[pt,vt]},nt=function(){return[gt,ft,V]},rt=function(){return[yt]},et=function(t){return postMessage(t,[t.buffer])},it=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},ot=function(t,n,r,e,i,o){var s=R(r,"onmessage=$x$",e,i,function(t,n){s.terminate(),o(t,n)});return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},st=function(t,n,r,e,i,o,s){var a=0,u=R(t,"var s;onmessage=function(e){var m=e.data;Array.isArray(m)?m[0]?(s.push(m[0],m[1]),postMessage([m[0].length])):s.flush(m[1]):(s=$x$(m)).ondata=function(d,f){postMessage([d,f],[d.buffer])}}",e,i,function(t,r){n.ondata||I(5),t?(u.terminate(),n.ondata(t,null,null)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0]),3!=a||n.queuedSize||u.terminate()):(r[1]&&(a|=2),n.ondata(t,r[0],r[1])):s(r)});u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,null),n.queuedSize+=t.length,r&&(a|=1),u.postMessage([t,r],"[object ArrayBuffer]"==Object.prototype.toString.call(t.buffer)?[t.buffer]:[])},n.terminate=function(){u.terminate()},o&&(n.flush=function(t){u.postMessage([0,t])})},at=function(t,n){return t[n]|t[n+1]<<8},ut=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},ht=function(t,n){return ut(t,n)+4294967296*ut(t,n+4)},ft=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},ct=function(t,n,r){for(;r;++n)r-=t[n]=r%256,r/=256},lt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ft(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},pt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},vt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},dt=function(t){return 10+(t.filename?t.filename.length+1:0)},gt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=V();i.p(n.dictionary),ft(t,2,i.d())}},yt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function mt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var bt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,z:0},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e),this.s.z=this.s.w=e.length}}return t.prototype.p=function(t,n){this.ondata(Y(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2),r&&(this.s=this.o={l:1},this.b=B)},t.prototype.flush=function(t){if(this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2,t){var r=new n(6);r[0]=this.s.r>>3;var e=G(r,1+(7&this.s.r),B);this.s.r=0,this.ondata(r.subarray(0,e>>3),!1)}},t}();_e.Deflate=bt;var wt=function(){return function(t,n){st([X,function(){return[bt]}],this,mt.call(this,t,n),function(t){return new bt(t)},6,1)}}();function xt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X],function(t){return et(zt(t.data[0],t.data[1]))},0,r)}function zt(t,n){return Y(t,n||{},0,0)}_e.AsyncDeflate=wt;var kt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var r=this.s.b,e=U(this.p,this.s,this.o);if(this.ondata(C(e,r,this.s.b),this.d),this.o=new n(e.buffer,e.byteOffset),this.s.b>262144){var i=this.o.subarray(this.s.b-32768,this.s.b);this.o.length>1048575&&(this.o=new n(524288)),this.o.set(i),this.s.b=32768}this.p=C(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=kt;var Mt=function(){return function(t,n){st([W,function(){return[kt]}],this,mt.call(this,t,n),function(t){return new kt(t)},7,0)}}();function St(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W],function(t){return et(At(t.data[0],it(t.data[1])))},1,r)}function At(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=Mt;var Dt=function(){function t(t,n){this.c=P(),this.l=0,this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&dt(this.o),n&&8,this.s);this.v&&(lt(r,this.o),this.v=0),n&&(ft(r,r.length-8,this.c.d()),ft(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){st([X,_,function(){return[bt,Dt]}],this,mt.call(this,t,n),function(t){return new Dt(t)},8,1)}}();function Tt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,_,function(){return[It]}],function(t){return et(It(t.data[0],t.data[1]))},2,r)}function It(t,n){n||(n={});var r=P(),e=t.length;r.p(t);var i=Y(t,n,dt(n),8),o=i.length;return lt(i,n),ft(i,o-8,r.d()),ft(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct;var Ut=function(){function t(t,n){this.v=1,this.r=0,kt.call(this,t,n)}return t.prototype.push=function(t,r){for(;;){if(kt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?pt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}if(kt.prototype.c.call(this,0),!this.s.f||this.s.l)break;this.v=D(this.s.p)+9,this.s={i:0},this.o=new n(0),t=new n(0)}r&&kt.prototype.c.call(this,r)},t}();_e.Gunzip=Ut;var Ot=function(){return function(t,n){var r=this;st([W,tt,function(){return[kt,Ut]}],this,mt.call(this,t,n),function(t){var n=new Ut(t);return n.onmember=function(t){return postMessage(t)},n},9,0,function(t){return r.onmember&&r.onmember(t)})}}();function Ft(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,tt,function(){return[qt]}],function(t){return et(qt(t.data[0],t.data[1]))},3,r)}function qt(t,r){var e=pt(t),i=t.length-e-8,o=vt(t);return(i<0||o>1032*i)&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(o),r&&r.dictionary)}_e.AsyncGunzip=Ot;var Et=function(){function t(t,n){this.c=V(),this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(gt(r,this.o),this.v=0),n&&ft(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Zlib=Et;var Zt=function(){return function(t,n){st([X,nt,function(){return[bt,Et]}],this,mt.call(this,t,n),function(t){return new Et(t)},10,1)}}();function jt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,nt,function(){return[Gt]}],function(t){return et(Gt(t.data[0],t.data[1]))},4,r)}function Gt(t,n){n||(n={});var r=V();r.p(t);var e=Y(t,n,n.dictionary?6:2,4);return gt(e,n),ft(e,e.length-4,r.d()),e}_e.AsyncZlib=Zt;var $t=function(){function t(t,n){kt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(kt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(yt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),kt.prototype.c.call(this,n)},t}();_e.Unzlib=$t;var Lt=function(){return function(t,n){st([W,rt,function(){return[kt,$t]}],this,mt.call(this,t,n),function(t){return new $t(t)},11,0)}}();function Bt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,rt,function(){return[Ht]}],function(t){return et(Ht(t.data[0],it(t.data[1])))},5,r)}function Ht(t,n){return U(t.subarray(yt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Lt;var Nt=function(){function t(t,n){this.o=mt.call(this,t,n)||{},this.G=Ut,this.I=kt,this.Z=$t}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length),this.p=e}else this.p=t;(this.p.length>2||r)&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Nt;var Pt=function(){function t(t,n){Nt.call(this,t,n),this.queuedSize=0,this.G=Ot,this.I=Mt,this.Z=Lt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Nt.prototype.push.call(this,t,n)},t}();function Vt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Ft(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?St(t,n,r):Bt(t,n,r)}function Yt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n):Ht(t,n)}_e.AsyncDecompress=Pt;var Jt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=J(i,s[1]),s=s[0]),ArrayBuffer.isView(s)?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Jt(s,a,e,i))}},Kt="undefined"!=typeof TextEncoder&&new TextEncoder,Qt="undefined"!=typeof TextDecoder&&new TextDecoder,Rt=0;try{Qt.decode(B,{stream:!0}),Rt=1}catch(t){}var Wt=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:C(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},Xt=function(){function t(t){this.ondata=t,Rt?this.t=new TextDecoder:this.p=B}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=Wt(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=Xt;var _t=function(){function t(t){this.ondata=t,this.p=""}return t.prototype.push=function(t,n){if(this.ondata||I(5),this.d&&I(4),(t=this.p+t)&&!n){var r=t.length-(55296==(64512&t.charCodeAt(t.length-1)));this.p=t.slice(r),t=t.slice(0,r)}this.ondata(tn(t),this.d=n||!1)},t}();function tn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Kt)return Kt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+((1023&f)<<10)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return C(s,0,a)}function nn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Qt)return Qt.decode(t);var i=Wt(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=_t;var rn=function(t){return 1==t?3:t<6?2:9==t?1:0},en=function(t,n){return n+30+at(t,n+26)+at(t,n+28)},on=function(t,n,r){return n?nn(t):r?r(t):nn(t,!0)},sn=function(t){return new Date(1980+(t>>25),(t>>21&15)-1,t>>16&31,t>>11&31,t>>5&63,(31&t)<<1)},an=function(t,n,r){var e=at(t,n+28),i=at(t,n+30),o=on(t.subarray(n+46,n+46+e),2048&at(t,n+8),r),s=n+46+e,a=un(t,s,i,ut(t,n+20),ut(t,n+24),ut(t,n+42)),u=a[0],h=a[1],f=a[2];return[at(t,n+10),sn(ut(t,n+12)),u,h,o,s+i+at(t,n+32),ut(t,n+38),f]},un=function(t,n,r,e,i,o){var s=4294967295==e,a=4294967295==i,u=4294967295==o,h=n+r;if(s+a+u)for(;n+4<h;n+=4+at(t,n+2))if(1==at(t,n))return[s?ht(t,n+4+8*a):e,a?ht(t,n+4):i,u?ht(t,n+4+8*(a+s)):o,1];return[e,i,o,0]},hn=function(t){var n=0;if(t)for(var r in t)n+=t[r].length+4;return n>65535&&I(9),n},fn=function(t,n,r){return Math.max(t,n,r)>4294967295?r<0?20:28:0},cn=function(t,r,e,i,o,s,a,u){var h=i.length,f=u&&u.length,c=e.extra,l=e.size;c&&c[1]&&I(9),ft(t,r,a>=0?33639248:67324752),r+=4,a>=0&&(t[r++]=20,t[r++]=e.os),t[r]=20,r+=2,t[r++]=e.flag<<1|(s<0&&8),t[r++]=o&&8,t[r++]=e.compression,t[r++]=e.compression>>8;var p=new Date(null==e.mtime?Date.now():e.mtime),v=p.getFullYear()-1980;if((v<0||v>119)&&I(10),ft(t,r,v<<25|p.getMonth()+1<<21|p.getDate()<<16|p.getHours()<<11|p.getMinutes()<<5|p.getSeconds()>>1),r+=4,s>=0){var d=fn(l,s,a);if(d){var g=new n(d-4);c=J(c||{},{1:g}),ct(g,0,l),ct(g,8,s),a>=0&&(ct(g,16,a),a=4294967295),l=s=4294967295}ft(t,r,e.crc),ft(t,r+4,s),ft(t,r+8,l)}for(var y in ft(t,r+12,h),ft(t,r+14,hn(c)),r+=16,a>=0&&(ft(t,r,f),ft(t,r+6,e.attrs),ft(t,r+10,a),r+=14),t.set(i,r),r+=h,c){var m=c[y],b=m.length;ft(t,r,+y),ft(t,r+2,b),t.set(m,r+4),r+=4+b}return f&&(t.set(u,r),r+=f),r},ln=function(t,n){return t>65535||n>4294967295?98:22},pn=function(t,n,r,e,i,o){(e>65535||o>4294967295)&&(ft(t,n,101075792),t[n+4]=44,t[n+12]=t[n+14]=45,ct(t,n+24,e),ct(t,n+32,e),ct(t,n+40,i),ct(t,n+48,o),ft(t,n+56,117853008),ct(t,n+64,n+r),t[n+72]=1,e=65535,i=o=4294967295,n+=76),ft(t,n,101010256),ft(t,n+8,e),ft(t,n+10,e),ft(t,n+12,i),ft(t,n+16,o)},vn=function(){function t(t){this.filename=t,this.c=P(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=vn;var dn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new bt(n,function(t,n){r.ondata(null,t,n)}),this.compression=8,this.flag=rn(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,null)}},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=dn;var gn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new wt(n,function(t,n,e){r.ondata(t,n,e)}),this.compression=8,this.flag=rn(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=gn;var yn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;this.ondata||I(5);try{2&this.d&&I(4+8*(1&this.d));var e=tn(t.filename),i=e.length,o=t.comment,s=o&&tn(o),a=s?s.length:0,u=i!=t.filename.length||s&&o.length!=a,h=i+hn(t.extra)+30;i>65535&&I(11),a>65535&&I(15);var f=new n(h);cn(f,0,t,e,u,-1,-1);var c=[f],l=function(){for(var t=0,n=c;t<n.length;t++)r.ondata(null,n[t],!1);c=[]},p=this.d;this.d=0;var v=this.u.length,d=J(t,{f:e,u:u,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),p){var t=r.u[v+1];t?Mn(t.r):r.d=1}p=1}}),g=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(g+=i.length,c.push(i),o){var s=Math.max(g,t.size)>4294967295,a=new n(s?24:16);ft(a,0,134695760),ft(a,4,t.crc),ct(a,8,g),ct(a,s?16:12,t.size),c.push(a),d.c=g,d.b=h+g+a.length,d.crc=t.crc,d.size=t.size,p&&d.r(),p=1}else p&&l()},this.u.push(d)}catch(t){this.ondata(t,null,null)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,null):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=0,s=this.u;o<s.length;o++)e+=46+(f=s[o]).f.length+hn(f.extra)+fn(f.size,f.c,i)+(f.o?f.o.length:0),i+=f.b;for(var a=new n(e+ln(this.u.length,i)),u=0,h=this.u;u<h.length;u++){var f;t=cn(a,t,f=h[u],f.f,f.u,f.c,r,f.o),r+=f.b}pn(a,t,i,this.u.length,e,r),this.ondata(null,a,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function mn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=Object.create(null);Jt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),c=[],l=function(){for(var t=0;t<c.length;++t)c[t]()},p=function(t,n){Mn(function(){e(t,n)})};Mn(function(){p=e});var v=function(){for(var t=new n(u+ln(h,a)),r=a,e=u-a,i=0;i<h;++i){var o=f[i];try{t.set(o.c,cn(t,o.o,o,o.f,o.u,o.c.length,-1)),a=cn(t,a,o,o.f,o.u,o.c.length,o.o,o.m)}catch(t){return p(t,null)}}pn(t,a,0,f.length,e,r),p(null,t)};s||v();for(var d,g=function(t){var n=o[t],r=i[n],e=r[0],g=r[1],y=P(),m=e.length;y.p(e);var b,w=tn(n),x=w.length,z=g.comment,k=z&&tn(z),M=k?k.length:0,S=0==g.level?0:8,A=function(r,e){if(r)t=h,l(),p(r,null);else{var i=e.length;f[t]=J(g,{size:m,crc:y.d(),c:e,f:w,m:k,u:x!=n.length||k&&z.length!=M,o:a,compression:S});var o=30+x+b+fn(m,i,-1)+i;u+=o+46+x+b+fn(m,i,a)+M,a+=o,--s||v()}};try{b=hn(g.extra),x>65535&&I(11),M>65535&&I(15),S?m<16e4?Mn(function(){try{A(null,zt(e,g))}catch(t){A(t,null)}}):c.push(xt(e,g,A)):A(null,e)}catch(t){A(t,null)}d=t},y=0;y<h;++y)g(y),y=d;return l}function bn(t,r){r||(r={});var e=Object.create(null),i=[];Jt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],c=0==f.level?0:8,l=(S=tn(a)).length,p=f.comment,v=p&&tn(p),d=v?v.length:0,g=hn(f.extra);l>65535&&I(11),d>65535&&I(15);var y=c?zt(h,f):h,m=y.length,b=P();b.p(h),i.push(J(f,{size:h.length,crc:b.d(),c:y,f:S,m:v,u:l!=a.length||v&&p.length!=d,o:o,compression:c}));var w=30+l+g+fn(h.length,m,-1)+m;s+=w+46+l+g+fn(h.length,m,o)+d,o+=w}for(var x=new n(s+ln(i.length,o)),z=o,k=s-o,M=0;M<i.length;++M){var S;x.set((S=i[M]).c,cn(x,S.o,S,S.f,S.u,S.c.length,-1)),o=cn(x,o,S,S.f,S.u,S.c.length,S.o,S.m)}return pn(x,o,0,i.length,k,z),x}_e.Zip=yn;var wn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=wn;var xn=function(){function t(){var t=this;this.i=new kt(function(n,r){t.ondata(null,n,r)})}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.UnzipInflate=xn;var zn=function(){function t(t,n){var r=this;n<32e4?this.i=new kt(function(t,n){r.ondata(null,t,n)}):(this.i=new Mt(function(t,n,e){r.ondata(t,n,e)}),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=C(t,0));try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.AsyncUnzipInflate=zn;var kn=function(){function t(t){this.onfile=t,this.k=[[]],this.o={0:wn},this.c=0,this.p=B}return t.prototype.push=function(t,r){var e=this;for(this.onfile||I(5),this.p||I(4);;)if(this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),!(t=t.subarray(i)).length)break}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,c=this.c,l=c&&this.d,p=function(){var t=ut(h,a);if(67324752==t){s=1,u=a,v.d=null,v.c=0;var n=at(h,a+6),r=at(h,a+8),i=2048&n,o=8&n,l=at(h,a+26),p=at(h,a+28);if(f>a+30+l+p){var d=[];v.k[1]=v.k[0],v.k[0]=d,s=2;var g,y=sn(ut(h,a+10)),m=ut(h,a+18),b=ut(h,a+22),w=on(h.subarray(a+30,a+=30+l),i,v.filenameDecoder),x=un(h,a,p,m,b,0),z=x[0],k=x[1];o&&(z=-1-x[3]),a+=p,v.c=z;var M={name:w,compression:r,mtime:y,start:function(){if(M.ondata||I(5),z){var t=e.o[r];t||M.ondata(I(14,"unknown compression type "+r,1),null,null),(g=z<0?new t(w):new t(w,z,k)).ondata=function(t,n,r){M.ondata(t,n,r)};for(var n=0,i=d;n<i.length;n++)g.push(i[n],!1);e.k[0]==d&&e.c?e.d=g:g.push(B,!0)}else M.ondata(null,B,!0)},terminate:function(){g&&g.terminate&&g.terminate()}};z>=0&&(M.size=z,M.originalSize=k),v.onfile(M)}return"break"}if(c){if(134695760==t)return u=a+=12+(-2==c&&8),s=3,v.c=0,"break";if(33639248==t)return u=a,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=B,c<0){var d=h.subarray(0,s?u-12-(-2==c&&8)-(134695760==ut(h,u-16)&&4):a);l?l.push(d,!!s):this.k[+(2==s)].push(d)}if(t=h.subarray(a),s<2){this.p=t;break}}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=kn;var Mn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function Sn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s=Object.create(null),a=function(t,n){Mn(function(){e(t,n)})};Mn(function(){a=e});for(var u=t.length,h=u-22;101010256!=ut(t,h);--h)if(h<0||u-h>65558)return a(I(13,0,1),null),o;var f=at(t,h+8),c=ut(t,h+16);if(117853008==ut(t,h-20)){var l=ht(t,h-12);101075792==ut(t,l)&&(f=ut(t,l+32),c=ht(t,l+48))}if(f)for(var p,v=f,d=r&&r.filter,g=r&&r.filenameDecoder,y=function(r){var e,h=function(t,n){t?(r=v,o(),a(t,null)):(n&&(s[e]=n),--f||a(null,s))};try{var l=an(t,c,g),y=l[0],m=l[1],b=l[2],w=l[3],x=l[4],z=l[5],k=l[6],M=en(t,l[7]);e=x,((c=z)>u||M+b>u||8==y&&w>1032*b)&&I(13),!d||d({name:e,compression:y,mtime:m,attrs:k,size:b,originalSize:w})?y?8==y?w<524288||b>.8*w?Mn(function(){try{h(null,At(t.subarray(M,M+b),{out:new n(w)}))}catch(t){h(t,null)}}):i.push(St(C(t,M,M+b),{size:w,consume:!0},h)):I(14,"unknown compression type "+y):h(null,C(t,M,M+b)):h(null,null)}catch(t){h(t,null)}p=r},m=0;m<v;++m)y(m),m=p;else a(null,s);return o}function An(t,r){for(var e=Object.create(null),i=t.length,o=i-22;101010256!=ut(t,o);--o)(o<0||i-o>65558)&&I(13);var s=at(t,o+8),a=ut(t,o+16);if(117853008==ut(t,o-20)){var u=ht(t,o-12);101075792==ut(t,u)&&(s=ut(t,u+32),a=ht(t,u+48))}if(!s)return e;for(var h=r&&r.filter,f=r&&r.filenameDecoder,c=0;c<s;++c){var l=an(t,a,f),p=l[0],v=l[1],d=l[2],g=l[3],y=l[4],m=l[5],b=l[6],w=en(t,l[7]);((a=m)>i||w+d>i||8==p&&g>1032*d)&&I(13),h&&!h({name:y,compression:p,mtime:v,attrs:b,size:d,originalSize:g})||(p?8==p?e[y]=At(t.subarray(w,w+d),{out:new n(g)}):I(14,"unknown compression type "+p):e[y]=C(t,w,w+d))}return e}return _e});</script>
+<script>
+const D=__DATA__,$=id=>document.getElementById(id);
+let type=2,sorts={h2h:[1,-1],seasons:[0,-1]};
+const CODES={"Anaheim Ducks":"ANA","Arizona Coyotes (inactive)":"ARI","Boston Bruins":"BOS","Brooklyn Americans (defunct)":"BRK","Buffalo Sabres":"BUF","Calgary Flames":"CGY","Carolina Hurricanes":"CAR","Chicago Blackhawks":"CHI","Cleveland Barons (defunct)":"CLE","Colorado Avalanche":"COL","Columbus Blue Jackets":"CBJ","Dallas Stars":"DAL","Detroit Red Wings":"DET","Edmonton Oilers":"EDM","Florida Panthers":"FLA","Hamilton Tigers (defunct)":"HAM","Los Angeles Kings":"LAK","Minnesota Wild":"MIN","Montréal Canadiens":"MTL","Montreal Maroons (defunct)":"MMR","Montreal Wanderers (defunct)":"MWN","Nashville Predators":"NSH","New Jersey Devils":"NJD","New York Islanders":"NYI","New York Rangers":"NYR","Ottawa Senators":"OTT","Ottawa Senators / St. Louis Eagles (original)":"SLE","Philadelphia Flyers":"PHI","Pittsburgh Penguins":"PIT","Pittsburgh Pirates / Philadelphia Quakers (defunct)":"QUA","San Jose Sharks":"SJS","Seattle Kraken":"SEA","St. Louis Blues":"STL","Tampa Bay Lightning":"TBL","Toronto Maple Leafs":"TOR","Utah Mammoth":"UTA","Vancouver Canucks":"VAN","Vegas Golden Knights":"VGK","Washington Capitals":"WSH","Winnipeg Jets":"WPG"};
+// Current teams use the plain logo file; defunct and inactive ones use the list gathered by build.py
+const old=n=>/\((defunct|inactive|original|non-NHL)\)/.test(n)||n.endsWith("(original)");
+const src=i=>{const n=D.teams[i];return old(n)?(D.logos?.[n]??""):CODES[n]?`https://assets.nhle.com/logos/nhl/svg/${CODES[n]}_light.svg`:""};
+const logo=i=>src(i)?`<img class="logo" src="${src(i)}" alt="" onerror="this.style.visibility='hidden'">`:"";
+function setLogo(el,i){const u=i===null?"":src(i);el.style.display=u?"":"none";el.onerror=()=>el.style.display="none";if(u)el.src=u}
+let from=1917,to=9999,venue="all",view="cum",page=0;
+const blank=()=>({gp:0,w:0,l:0,otl:0,t:0,gf:0,ga:0});
+function add(r,gf,ga,len,season,ty){r.gp++;r.gf+=gf;r.ga+=ga;
+ if(gf>ga)r.w++;else if(gf===ga)r.t++;
+ else if(ty===2&&season>=1999&&len!=="R")r.otl++;else r.l++}
+const pts=r=>2*r.w+r.t+r.otl, pct=r=>r.gp?(r.w+(type===2?(r.t+r.otl)/2:r.t/2))/r.gp:0;
+const inType=ty=>!type||ty===type;
+const rec=r=>type!==3?`${r.w}-${r.l}-${r.otl}-${r.t}`:`${r.w}-${r.l}`+(r.t?`-${r.t}`:"");
+const sl=y=>`${y}-${String((y+1)%100).padStart(2,"0")}`;
+function collect(team){const vs={},all=blank(),seasons={},opp={},ot=blank(),so=blank();let streak=0,best=0,big=null,start="",run=["",""];
+ for(const [s,ty,date,a,b,ga,gb,len] of D.games){if(!inType(ty)||s<from||s>to||(a!==team&&b!==team))continue;
+  if((venue==="home"&&a!==team)||(venue==="away"&&b!==team))continue;
+  const gf=a===team?ga:gb,g2=a===team?gb:ga,o=a===team?b:a;
+  add((vs[o]??={})[s]??=blank(),gf,g2,len,s,ty);
+  add(all,gf,g2,len,s,ty);add(seasons[s]??=blank(),gf,g2,len,s,ty);add(opp[o]??=blank(),gf,g2,len,s,ty);
+  if(len==="O")add(ot,gf,g2,len,s,ty);if(len==="S")add(so,gf,g2,len,s,ty);
+  if(gf>g2){if(!streak++)start=date;if(streak>best){best=streak;run=[start,date]}}else streak=0;
+  if(!big||gf-g2>big.m)big={m:gf-g2,gf,ga:g2,o,date}}
+ return{all,seasons,opp,vs,ot,so,best,run,big}}
+function table(id,cols,rows){let [c,dir]=sorts[id];if(c>=cols.length)c=0;
+ rows.sort((x,y)=>(x[c].v>y[c].v?1:x[c].v<y[c].v?-1:0)*dir);
+ $(id).innerHTML="<tr>"+cols.map((h,i)=>`<th data-i="${i}">${h}${i===c?(dir>0?" ▲":" ▼"):""}</th>`).join("")+"</tr>"+
+  rows.map(r=>"<tr>"+r.map(x=>`<td>${x.s??x.v}</td>`).join("")+"</tr>").join("");
+ $(id).querySelectorAll("th").forEach(th=>th.onclick=()=>{const i=+th.dataset.i;sorts[id]=[i,i===c?-dir:-1];render()})}
+const METRICS={0:[["w","Wins"],["l","Losses"],["both","Wins and losses"],["pct","Win %"]],2:[["pts","Points"],["pct","Points %"]],3:[["w","Wins"],["l","Losses"],["both","Wins and losses"],["pct","Win %"]]};
+const NAMES={pts:"points",pct:"%",w:"wins",l:"losses"};
+const value=(r,m)=>m==="pts"?pts(r):m==="pct"?+(pct(r)*100).toFixed(1):r[m];
+function chart(series){const years=series.flatMap(s=>Object.keys(s.data).map(Number));
+ if(!years.length){$("chart").innerHTML='<p class="mut">No games in this range.</p>';return}
+ const lo=Math.min(...years),hi=Math.max(...years),isPct=series[0].m==="pct",
+  top=isPct?100:Math.max(4,...series.flatMap(s=>Object.values(s.data).map(r=>value(r,s.m))));
+ const W=Math.max(300,$("chart").clientWidth),H=280,x=y=>40+(hi===lo?.5:(y-lo)/(hi-lo))*(W-64),y=v=>H-24-v/top*(H-40);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${$("ct").textContent}">`;
+ for(let i=0;i<=4;i++){const v=Math.round(top*i/4);s+=`<line x1="40" x2="${W-12}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="34" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}${isPct?"%":""}</text>`}
+ const step=Math.ceil((hi-lo+1)/(W/70));
+ for(let k=lo;k<=hi;k+=step)s+=`<text x="${x(k)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${sl(k)}</text>`;
+ for(const sr of series){let d="",prev=null,dots="";
+  for(const k of Object.keys(sr.data).map(Number).sort((a,b)=>a-b)){const v=value(sr.data[k],sr.m);
+   d+=`${prev===k-1?"L":"M"}${x(k)},${y(v)}`;prev=k;
+   dots+=`<circle cx="${x(k)}" cy="${y(v)}" r="3.5" fill="${sr.dash?"#fff":sr.color}" stroke="${sr.color}" stroke-width="1.5" data-t="${sr.name}, ${sl(k)}: ${v}${sr.m==="pct"?"":" "}${NAMES[sr.m]} (${rec(sr.data[k])})"/>`}
+  s+=`<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="2"${sr.dash?' stroke-dasharray="5 4"':""}/>${dots}`}
+ $("chart").innerHTML=s+"</svg>"+series.map(r=>`<span style="color:${r.color}">${r.dash?"○ - -":"●"} ${r.label}</span>`).join(" &nbsp; ");
+ $("chart").querySelectorAll("circle").forEach(c=>c.onmouseenter=c.onclick=()=>$("tip").textContent=c.dataset.t)}
+// ---------- game details ----------
+const cache={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function fetchJSON(name){return cache[name]??=(window.INLINE
+  ?(INLINE[name]?Promise.resolve(JSON.parse(INLINE[name])):Promise.reject(new Error("preview")))
+  :fetch(name,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).catch(e=>{delete cache[name];throw e})}
+const why=e=>e.message==="preview"?"This preview only includes details for the last two seasons. The live page has every season.":"Couldn't load the details. Check your connection and try again.";
+const penName=t=>{const x=t.replace("penatly","penalty").replace("proceding","proceeding").replace(/^ps-/,"penalty shot: ").replace(/-/g," ");return x[0].toUpperCase()+x.slice(1)};
+const PER=p=>p<=3?["1st period","2nd period","3rd period"][p-1]:p===4?"Overtime":`Overtime ${p-3}`;
+const byId=new Map(D.games.map(g=>[g[8],g]));
+async function detail(id,el){const [s,ty,date,a,b,ga,gb,len]=byId.get(id);el.dataset.id=id;el.innerHTML='<div class="det-box mut">Loading…</div>';
+ let f;try{f=await fetchJSON(`games/${s}.json`)}catch(e){if(el.dataset.id===id)el.innerHTML=`<div class="det-box mut">${why(e)}</div>`;return}
+ if(el.dataset.id!==id)return;
+ const x=f.games[id]??{g:[],p:[]},N=i=>esc(f.names[i]),team=h=>h?a:b;
+ const periods=(list,row)=>list.length?[...new Set(list.map(e=>e[0]))].map(p=>`<h4>${PER(p)}</h4>`+list.filter(e=>e[0]===p).map(row).join("")).join(""):'<p class="mut">None recorded.</p>';
+ const line=(time,h,body)=>`<div class="ev"><span class="mut">${time}</span><span>${logo(team(h))||tri(team(h))}</span><span>${body}</span></div>`;
+ const goals=x.g.filter(g=>!g[10]),so=x.g.filter(g=>g[10]);let hs=0,as=0;
+ const goalRow=g=>{g[2]?hs++:as++;const assists=[g[4],g[5]].filter(Boolean).map(N).join(", ");
+  const tags=[g[8]==="PP"?"PP":g[8]==="SH"?"SH":g[8]==="PS"?"Penalty shot":"",g[9]?"Empty net":""].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join("");
+  return line(g[1],g[2],`<b>${N(g[3])||"Unknown"}</b>${g[7]?` <span class="mut">${esc(g[7])}</span>`:""}${tags} <span class="mut">${tri(b)} ${as}, ${tri(a)} ${hs}</span><br><span class="mut">${assists?"Assists: "+assists:"Unassisted"}${g[6]?` · Goalie: ${N(g[6])}`:""}</span>`)};
+ const untimed=x.p.every(p=>p[1]==="0:00");
+ const goalHtml=(!goals.length&&ga+gb>(len==="S"?1:0)?`<p class="mut">${s>=2026?"Goals for this game haven't been added yet. The daily update fills them in.":"Goal details aren't recorded for this game."}</p>`:periods(goals,goalRow))+(so.length?`<h4>Shootout goals</h4>`+so.map(g=>line("",g[2],`<b>${N(g[3])}</b>`)).join(""):"");
+ const penHtml=periods(x.p,p=>line(untimed?"–":p[1],p[2],`<b>${N(p[3])||"Bench"}</b><br><span class="mut">${esc(penName(p[4]))} · ${p[5]} min</span>`));
+ el.innerHTML=`<div class="det-box"><h3>${logo(b)}${D.teams[b]} ${gb} @ ${logo(a)}${D.teams[a]} ${ga}${len==="O"?" (OT)":len==="S"?" (Shootout)":""}</h3><span class="mut">${date}</span>
+  <div class="shots"></div>
+  <div class="dgrid"><div><h4 style="color:var(--fg)">Scoring</h4>${goalHtml}</div><div><h4 style="color:var(--fg)">Penalties</h4>${penHtml}</div></div></div>`;
+ shotSection(el.querySelector(".shots"),s,date,a,b)}
+// ---------- conferences and divisions ----------
+// Alignment by season: [first, last, {conference: {division: team codes}}]
+const ALIGN=[[1926,1929,{"":{"Canadian Division":["MTL","MMR","SLE","TOR","BRK"],"American Division":["BOS","CHI","DET","NYR","QUA"]}}],[1930,1937,{"":{"Canadian Division":["MTL","MMR","SLE","TOR","BRK"],"American Division":["BOS","CHI","DET","NYR","QUA"]}}],[1967,1969,{"":{"East Division":["BOS","CHI","DET","MTL","NYR","TOR"],"West Division":["LAK","DAL","CLE","PHI","PIT","STL"]}}],[1970,1971,{"":{"East Division":["BOS","BUF","DET","MTL","NYR","TOR","VAN"],"West Division":["CHI","CLE","LAK","DAL","PHI","PIT","STL"]}}],[1972,1973,{"":{"East Division":["BOS","BUF","DET","MTL","NYR","NYI","TOR","VAN"],"West Division":["CGY","CHI","CLE","LAK","DAL","PHI","PIT","STL"]}}],[1974,1977,{"Campbell Conference":{"Patrick Division":["CGY","NYI","NYR","PHI"],"Smythe Division":["CHI","NJD","DAL","STL","VAN"]},"Wales Conference":{"Adams Division":["BOS","BUF","CLE","TOR"],"Norris Division":["DET","LAK","MTL","PIT","WSH"]}}],[1978,1978,{"Campbell Conference":{"Patrick Division":["CGY","NYI","NYR","PHI"],"Smythe Division":["CHI","NJD","STL","VAN"]},"Wales Conference":{"Adams Division":["BOS","BUF","DAL","TOR"],"Norris Division":["DET","LAK","MTL","PIT","WSH"]}}],[1979,1979,{"Campbell Conference":{"Patrick Division":["CGY","NYI","NYR","PHI","WSH"],"Smythe Division":["CHI","NJD","STL","VAN","EDM","ARI"]},"Wales Conference":{"Adams Division":["BOS","BUF","DAL","TOR","COL"],"Norris Division":["DET","LAK","MTL","PIT","CAR"]}}],[1980,1980,{"Campbell Conference":{"Patrick Division":["CGY","NYI","NYR","PHI","WSH"],"Smythe Division":["CHI","NJD","STL","VAN","EDM","ARI"]},"Wales Conference":{"Adams Division":["BOS","BUF","DAL","TOR","COL"],"Norris Division":["DET","LAK","MTL","PIT","CAR"]}}],[1981,1981,{"Campbell Conference":{"Norris Division":["CHI","DET","DAL","STL","TOR","ARI"],"Smythe Division":["CGY","NJD","EDM","LAK","VAN"]},"Wales Conference":{"Adams Division":["BOS","BUF","CAR","MTL","COL"],"Patrick Division":["NYI","NYR","PHI","PIT","WSH"]}}],[1982,1990,{"Campbell Conference":{"Norris Division":["CHI","DET","DAL","STL","TOR"],"Smythe Division":["CGY","EDM","LAK","VAN","ARI"]},"Wales Conference":{"Adams Division":["BOS","BUF","CAR","MTL","COL"],"Patrick Division":["NJD","NYI","NYR","PHI","PIT","WSH"]}}],[1991,1991,{"Campbell Conference":{"Norris Division":["CHI","DET","DAL","STL","TOR"],"Smythe Division":["CGY","EDM","LAK","VAN","ARI","SJS"]},"Wales Conference":{"Adams Division":["BOS","BUF","CAR","MTL","COL"],"Patrick Division":["NJD","NYI","NYR","PHI","PIT","WSH"]}}],[1992,1992,{"Campbell Conference":{"Norris Division":["CHI","DET","DAL","STL","TOR","TBL"],"Smythe Division":["CGY","EDM","LAK","VAN","ARI","SJS"]},"Wales Conference":{"Adams Division":["BOS","BUF","CAR","MTL","COL","OTT"],"Patrick Division":["NJD","NYI","NYR","PHI","PIT","WSH"]}}],[1993,1994,{"Eastern Conference":{"Atlantic Division":["FLA","NJD","NYI","NYR","PHI","TBL","WSH"],"Northeast Division":["BOS","BUF","CAR","MTL","OTT","PIT","COL"]},"Western Conference":{"Central Division":["CHI","DAL","DET","STL","TOR","ARI"],"Pacific Division":["ANA","CGY","EDM","LAK","SJS","VAN"]}}],[1995,1997,{"Eastern Conference":{"Atlantic Division":["FLA","NJD","NYI","NYR","PHI","TBL","WSH"],"Northeast Division":["BOS","BUF","CAR","MTL","OTT","PIT"]},"Western Conference":{"Central Division":["CHI","DAL","DET","STL","TOR","ARI"],"Pacific Division":["ANA","CGY","COL","EDM","LAK","SJS","VAN"]}}],[1998,1998,{"Eastern Conference":{"Atlantic Division":["NJD","NYI","NYR","PHI","PIT"],"Northeast Division":["BOS","BUF","MTL","OTT","TOR"],"Southeast Division":["CAR","FLA","TBL","WSH"]},"Western Conference":{"Central Division":["CHI","DET","NSH","STL"],"Northwest Division":["CGY","COL","EDM","VAN"],"Pacific Division":["ANA","DAL","LAK","ARI","SJS"]}}],[1999,1999,{"Eastern Conference":{"Atlantic Division":["NJD","NYI","NYR","PHI","PIT"],"Northeast Division":["BOS","BUF","MTL","OTT","TOR"],"Southeast Division":["WPG","CAR","FLA","TBL","WSH"]},"Western Conference":{"Central Division":["CHI","DET","NSH","STL"],"Northwest Division":["CGY","COL","EDM","VAN"],"Pacific Division":["ANA","DAL","LAK","ARI","SJS"]}}],[2000,2012,{"Eastern Conference":{"Atlantic Division":["NJD","NYI","NYR","PHI","PIT"],"Northeast Division":["BOS","BUF","MTL","OTT","TOR"],"Southeast Division":["WPG","CAR","FLA","TBL","WSH"]},"Western Conference":{"Central Division":["CHI","CBJ","DET","NSH","STL"],"Northwest Division":["CGY","COL","EDM","MIN","VAN"],"Pacific Division":["ANA","DAL","LAK","ARI","SJS"]}}],[2013,2016,{"Eastern Conference":{"Atlantic Division":["BOS","BUF","DET","FLA","MTL","OTT","TBL","TOR"],"Metropolitan Division":["CAR","CBJ","NJD","NYI","NYR","PHI","PIT","WSH"]},"Western Conference":{"Central Division":["CHI","COL","DAL","MIN","NSH","STL","WPG"],"Pacific Division":["ANA","ARI","CGY","EDM","LAK","SJS","VAN"]}}],[2017,2019,{"Eastern Conference":{"Atlantic Division":["BOS","BUF","DET","FLA","MTL","OTT","TBL","TOR"],"Metropolitan Division":["CAR","CBJ","NJD","NYI","NYR","PHI","PIT","WSH"]},"Western Conference":{"Central Division":["CHI","COL","DAL","MIN","NSH","STL","WPG"],"Pacific Division":["ANA","ARI","CGY","EDM","LAK","SJS","VAN","VGK"]}}],[2020,2020,{"":{"North Division":["CGY","EDM","MTL","OTT","TOR","VAN","WPG"],"East Division":["BOS","BUF","NJD","NYI","NYR","PHI","PIT","WSH"],"Central Division":["CAR","CHI","CBJ","DAL","DET","FLA","NSH","TBL"],"West Division":["ANA","ARI","COL","LAK","MIN","SJS","STL","VGK"]}}],[2021,2023,{"Eastern Conference":{"Atlantic Division":["BOS","BUF","DET","FLA","MTL","OTT","TBL","TOR"],"Metropolitan Division":["CAR","CBJ","NJD","NYI","NYR","PHI","PIT","WSH"]},"Western Conference":{"Central Division":["ARI","CHI","COL","DAL","MIN","NSH","STL","WPG"],"Pacific Division":["ANA","CGY","EDM","LAK","SEA","SJS","VAN","VGK"]}}],[2024,2099,{"Eastern Conference":{"Atlantic Division":["BOS","BUF","DET","FLA","MTL","OTT","TBL","TOR"],"Metropolitan Division":["CAR","CBJ","NJD","NYI","NYR","PHI","PIT","WSH"]},"Western Conference":{"Central Division":["CHI","COL","DAL","MIN","NSH","STL","UTA","WPG"],"Pacific Division":["ANA","CGY","EDM","LAK","SEA","SJS","VAN","VGK"]}}]];
+const BYCODE={};D.teams.forEach((n,i)=>{if(CODES[n])BYCODE[CODES[n]]=i});
+const groupCache={};
+// Conferences and divisions for one season, each as a set of team numbers
+function groupsFor(y){return groupCache[y]??=(()=>{const era=ALIGN.find(e=>y>=e[0]&&y<=e[1]),m=new Map();if(!era)return m;
+ for(const [conf,divs] of Object.entries(era[2]))for(const [name,codes] of Object.entries(divs)){
+  const set=new Set(codes.map(c=>BYCODE[c]).filter(i=>i!==undefined));m.set(name,set);
+  if(conf){let c=m.get(conf);if(!c)m.set(conf,c=new Set());set.forEach(i=>c.add(i))}}
+ return m})()}
+const isConf=n=>n.endsWith("Conference");
+const short=n=>n.replace(" Division","").replace(" Conference","")+(isConf(n)?" Conf.":"");
+// Every game in the selection, once from each team's side
+function sides(a,b,fn){for(const [s,ty,date,h,w,hg,ag,len] of D.games){if(!inType(ty)||s<a||s>b)continue;const g=groupsFor(s);if(!g.size)continue;
+ if(venue!=="away")fn(g,h,w,hg,ag,len,s,ty);
+ if(venue!=="home")fn(g,w,h,ag,hg,len,s,ty)}}
+const share=r=>(pct(r)*100).toFixed(1)+"%";
+const tint=p=>{const d=p-.5,a=Math.min(.55,Math.abs(d)*2.2);return d>=0?`rgba(11,99,206,${a*.8})`:`rgba(217,98,11,${a})`};
+function divisionView(team){const pick=$("dseason").value,a=pick===""?from:+pick,b=pick===""?to:+pick;
+ const names=new Map();for(const y of years)if(y>=a&&y<=b)for(const [n] of groupsFor(y))names.set(n,y);
+ const list=[...names.keys()].sort((x,y)=>isConf(y)-isConf(x)||x.localeCompare(y));
+ const label=(pick===""?`${sl(a)} to ${sl(b)}`:sl(a))+kind()+(venue==="all"?"":venue==="home"?", home games":", road games");
+ $("dbody").hidden=!list.length;
+ $("dnote").textContent=!list.length?"The NHL had no divisions in this period: 1917-18 to 1925-26 and 1938-39 to 1966-67 were played as one league.":
+  (a!==b?"Each group counts only the seasons it existed, using that season's members. ":"")+(a<=2020&&b>=2020?"In 2020-21 teams only played inside their own division, so there are no games between groups. ":"")+
+  (names.size&&![...list].some(isConf)?"There were no conferences in this period, only divisions.":"");
+ if(!list.length)return;
+ // one pass over the games fills the league matrix and the selected team's records
+ const M2={},within={},mine={},rest={},at=(o,k)=>o[k]??=blank();
+ sides(a,b,(g,t,o,gf,ga,len,s,ty)=>{const tg=[],og=[];for(const [n,set] of g){if(set.has(t))tg.push(n);if(set.has(o))og.push(n)}
+  for(const c of og){if(t===team)add(at(mine,c),gf,ga,len,s,ty);if(!g.get(c).has(t))add(at(rest,c),gf,ga,len,s,ty)}
+  for(const r of tg){if(g.get(r).has(o)){add(at(within,r),gf,ga,len,s,ty);continue}
+   for(const c of og)add(at(M2,r+"|"+c),gf,ga,len,s,ty)}});
+ $("tdt").textContent=`${D.teams[team]} by conference and division, ${label}`;
+ const what=type===2?"points":"win",own=new Set();for(const y of years)if(y>=a&&y<=b)for(const [n,set] of groupsFor(y))if(set.has(team))own.add(n);
+ $("tdiv").innerHTML=[true,false].map(conf=>{const rows=list.filter(n=>isConf(n)===conf&&mine[n]);
+  return rows.length?`<h4 style="margin:12px 0 4px">vs ${conf?"conferences":"divisions"}</h4>`+rows.map(n=>{const r=mine[n],l=rest[n];
+   return `<div class="grow" title="${esc(D.teams[team])} vs ${n}: ${rec(r)}, ${share(r)} ${what} percentage, goals ${r.gf}-${r.ga}. Rest of league: ${l?share(l):"–"}"><span>${short(n)}${own.has(n)?' <span class="mut">(own)</span>':""}</span><div class="track"><i style="width:${pct(r)*100}%"></i>${l?`<u style="left:${pct(l)*100}%"></u>`:""}</div><span><b>${share(r)}</b> <span class="mut">${rec(r)}</span></span></div>`}).join(""):""}).join("")||'<p class="mut">No games for this team in this selection.</p>';
+ for(const id of ["ga","gb"]){const el=$(id),old=el.value;el.innerHTML=list.map(n=>`<option>${n}</option>`).join("");
+  if(list.includes(old))el.value=old;else{const pref=id==="ga"?["Pacific Division","Western Conference","West Division","Campbell Conference","Canadian Division"]:["Atlantic Division","Eastern Conference","East Division","Wales Conference","American Division"];el.value=pref.find(n=>list.includes(n))??list[0]}}
+ const firstDiv=list.findIndex(n=>!isConf(n));
+ $("matrix").innerHTML=`<tr><th>Record of ↓ against →</th>${list.map((n,i)=>`<th${i===firstDiv&&i?' class="sep"':""}>${short(n)}</th>`).join("")}</tr>`+
+  list.map(r=>`<tr><td>${short(r)}</td>${list.map((c,i)=>{const x=M2[r+"|"+c],cls=(i===firstDiv&&i?"sep ":"")+($("ga").value===r&&$("gb").value===c?"on":"");
+   if(r===c)return `<td class="${cls}" data-a="${r}" data-b="${c}"><span class="mut">within</span><small>${within[r]?n0(within[r].gp/(venue==="all"?2:1))+" games":"–"}</small></td>`;
+   return x?`<td class="${cls}" data-a="${r}" data-b="${c}" style="background:${tint(pct(x))}"><b>${share(x)}</b><small>${rec(x)}</small></td>`:`<td class="${cls}" data-a="${r}" data-b="${c}"><span class="mut">–</span></td>`}).join("")}</tr>`).join("");
+ $("matrix").querySelectorAll("td[data-a]").forEach(td=>td.onclick=()=>{$("ga").value=td.dataset.a;$("gb").value=td.dataset.b;render()});
+ duel(a,b,label)}
+const n0=v=>Math.round(v).toLocaleString();
+function duel(a,b,label){const A=$("ga").value,B=$("gb").value,same=A===B,total=blank(),ta={},tb={};
+ sides(a,b,(g,t,o,gf,ga,len,s,ty)=>{const x=g.get(A),y=g.get(B);if(!x||!y)return;
+  if(same){if(x.has(t)&&x.has(o))add(ta[t]??=blank(),gf,ga,len,s,ty);return}
+  if(x.has(t)&&y.has(o)&&!x.has(o)){add(total,gf,ga,len,s,ty);add(ta[t]??=blank(),gf,ga,len,s,ty)}
+  if(y.has(t)&&x.has(o)&&!y.has(o)&&!x.has(t))add(tb[t]??=blank(),gf,ga,len,s,ty)});
+ const tbl=(title,rows)=>{const list=Object.entries(rows).sort((p,q)=>pct(q[1])-pct(p[1])||q[1].w-p[1].w);
+  return list.length?`<div><h4 style="margin:12px 0 4px">${title}</h4><div class="wrap"><table><tr><th style="text-align:left">Team</th><th>GP</th><th>${type!==3?"W-L-OTL-T":"W-L"}</th><th>${type===2?"Pts %":"Win %"}</th><th>GF</th><th>GA</th></tr>${list.map(([i,r])=>`<tr><td>${logo(+i)}${D.teams[i]}</td><td>${r.gp}</td><td>${rec(r)}</td><td>${share(r)}</td><td>${r.gf}</td><td>${r.ga}</td></tr>`).join("")}</table></div></div>`:""};
+ if(same){$("duel").innerHTML=Object.keys(ta).length?`<p>${A}: records in games against each other, ${label}.</p>`+tbl(A,ta):`<p class="mut">No games within ${A} in this selection.</p>`;return}
+ if(!total.gp){$("duel").innerHTML=`<p class="mut">${A} and ${B} have no games against each other in this selection.</p>`;return}
+ const w=total.w,l=total.l,x=total.otl+total.t,part=(n,color,text)=>n?`<div style="width:${n/total.gp*100}%;background:${color}" title="${n} ${text}">${n}${n/total.gp>.3?" "+text:""}</div>`:"";
+ $("duel").innerHTML=`<p><b>${A}</b> went <b>${rec(total)}</b> against <b>${B}</b> (${share(total)}) in ${n0(total.gp)} games, ${label}. Goals: ${n0(total.gf)}-${n0(total.ga)}.</p>
+  <div class="vs">${part(w,"var(--c1)","wins")}${part(x,"#8b93a1",type===2?"OTL / ties":"ties")}${part(l,"var(--c2)","losses")}</div>
+  <div class="dgrid">${tbl(`${A} teams vs ${B}`,ta)}${tbl(`${B} teams vs ${A}`,tb)}</div>`}
+// ---------- shots in a game ----------
+// Read from the shot attempt dashboard, which keeps them up to date
+const SHOTS_URL="https://slapshotbets.github.io/nhl-shot-dashboard/",shotCache={};
+function gz(name){return shotCache[name]??=(async()=>{const r=await fetch(SHOTS_URL+name,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);
+ const u=new Uint8Array(await r.arrayBuffer());if(u[0]!==31||u[1]!==139)return u.buffer;   // already unzipped by the browser
+ if(window.DecompressionStream)return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+ return fflate.gunzipSync(u).buffer})().catch(e=>{delete shotCache[name];throw e})}
+let shotMeta=null;
+async function loadShots(s,date,a,b){shotMeta??=JSON.parse(new TextDecoder().decode(await gz("meta.json.gz")));
+ const M=shotMeta,info=M.seasons[s];if(!info)return null;
+ const gi=info.games.findIndex(g=>g[0]===date&&M.teams[g[2]]===D.teams[a]&&M.teams[g[3]]===D.teams[b]);if(gi<0)return null;
+ const buf=await gz(`s/${s}.bin.gz`),n=info.n,c={};let off=0;
+ for(const [k,T] of [["game",Uint16Array],["sec",Uint16Array],["sid",Uint16Array],["gid",Uint16Array],["bid",Uint16Array],["kind",Uint8Array],["period",Uint8Array],["type",Uint8Array],["reason",Uint8Array],["x",Int8Array],["y",Int8Array],["st",Uint8Array]]){
+  c[k]=new T(buf,off,n);off+=n*T.BYTES_PER_ELEMENT}
+ const list=[];for(let i=0;i<n;i++)if(c.game[i]===gi)list.push({sec:c.sec[i],period:c.period[i],kind:c.kind[i]&3,home:c.kind[i]>>2,
+  who:M.players[c.sid[i]],goalie:c.gid[i]?M.players[c.gid[i]]:"",blocker:c.bid[i]?M.players[c.bid[i]]:"",type:M.types[c.type[i]],reason:M.reasons[c.reason[i]],x:c.x[i],y:c.y[i],st:c.st[i]&3});
+ return list}
+const OUT=["Goal","Save","Missed","Blocked"];
+// Full rink seen from above: the home team shoots to the right, the visitors to the left
+function rinkSvg(shots,color){const spot=(x,y)=>`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#e08a8a" stroke-width=".4"/><circle cx="${x}" cy="${y}" r="1" fill="#d25a5a"/>`,
+  line=(x,c,w)=>`<line x1="${x}" x2="${x}" y1="${x===11||x===189?3:0}" y2="${x===11||x===189?82:85}" stroke="${c}" stroke-width="${w}"/>`,
+  net=(x,d)=>`<rect x="${d<0?x-3.5:x}" y="39.5" width="3.5" height="6" fill="none" stroke="#c62828" stroke-width=".7"/>`;
+ let s=`<svg class="rink" viewBox="-1 -1 202 87" role="img" aria-label="Shot locations"><rect x="0" y="0" width="200" height="85" rx="28" fill="#fbfdff" stroke="#9aa3af" stroke-width=".8"/>${line(100,"#d25a5a",1.2)}${line(75,"#3b6fd6",1.2)}${line(125,"#3b6fd6",1.2)}${line(11,"#d25a5a",.4)}${line(189,"#d25a5a",.4)}${spot(31,20.5)}${spot(31,64.5)}${spot(169,20.5)}${spot(169,64.5)}${spot(100,42.5)}${net(11,-1)}${net(189,1)}`;
+ // goals are drawn last so they sit on top
+ [...shots.keys()].sort((i,j)=>(shots[i].kind===0)-(shots[j].kind===0)).forEach(i=>{const q=shots[i];if(q.x===-128)return;
+  const x=q.home?100+q.x:100-q.x,y=q.home?42.5-q.y:42.5+q.y,c=color(q.home);
+  s+=q.kind===0?`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}" stroke="#14181f" stroke-width="1"/>`
+   :q.kind===1?`<circle cx="${x}" cy="${y}" r="1.7" fill="${c}" opacity=".75"/>`
+   :q.kind===2?`<circle cx="${x}" cy="${y}" r="1.6" fill="none" stroke="${c}" stroke-width=".7"/>`
+   :`<path d="M${x-1.5},${y-1.5}l3,3m0,-3l-3,3" stroke="${c}" stroke-width=".7"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="3.2" fill="transparent" data-i="${i}"/>`});
+ return s+"</svg>"}
+async function shotSection(el,s,date,a,b){if(s<2005){el.innerHTML="";return}
+ el.innerHTML='<h4 style="color:var(--fg)">Shots</h4><p class="mut">Loading shots…</p>';
+ let shots;try{shots=await loadShots(s,date,a,b)}catch(e){el.innerHTML='<h4 style="color:var(--fg)">Shots</h4><p class="mut">Couldn\'t load the shot data. Check your connection and tap the game again.</p>';return}
+ if(!shots||!shots.length){el.innerHTML='<h4 style="color:var(--fg)">Shots</h4><p class="mut">No shot data for this game yet. The shot update runs daily.</p>';return}
+ const color=h=>h?"var(--c1)":"var(--c2)",team=h=>h?a:b,located=shots.some(q=>q.x!==-128);let kindPick=-1,perPick=0;
+ const clockText=q=>{const t=q.sec-(q.period-1)*1200;return `${q.period<4?"P"+q.period:q.period===4?"OT":"OT"+(q.period-3)} ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
+ const describeShot=q=>`${clockText(q)} · ${tri(team(q.home))} ${q.who} · ${OUT[q.kind].toLowerCase()}${q.type?` · ${q.type} shot`:""}${q.x!==-128?` · ${Math.round(Math.hypot(89-q.x,q.y))} ft`:""}${q.kind<2&&q.goalie?` · goalie ${q.goalie}`:""}${q.kind===0&&!q.goalie?" · empty net":""}${q.kind===2&&q.reason?` · ${q.reason.replace(/-/g," ")}`:""}${q.blocker?` · blocked by ${q.blocker}`:""}${q.st===2?" · power play":q.st===3?" · shorthanded":""}`;
+ const draw=()=>{const inPer=shots.filter(q=>!perPick||(perPick===4?q.period>3:q.period===perPick)),shown=inPer.filter(q=>kindPick<0||q.kind===kindPick);
+  const count=h=>{const v=[0,0,0,0];inPer.forEach(q=>{if(q.home===h)v[q.kind]++});return v};
+  const row=h=>{const v=count(h),n=v[0]+v[1]+v[2]+v[3];return `<tr><td style="text-align:left"><span style="color:${color(h)}">●</span> ${logo(team(h))}${tri(team(h))}</td><td>${located?n:"–"}</td><td>${v[0]}</td><td>${v[1]}</td><td>${located?v[2]:"–"}</td><td>${located?v[3]:"–"}</td><td>${v[0]+v[1]?(100*v[0]/(v[0]+v[1])).toFixed(1)+"%":"–"}</td></tr>`};
+  el.innerHTML=`<h4 style="color:var(--fg)">Shots</h4><div class="wrap"><table><tr><th style="text-align:left">Team</th><th>Attempts</th><th>Goals</th><th>Saves</th><th>Missed</th><th>Blocked</th><th>Shooting %</th></tr>${row(0)}${row(1)}</table></div>`+
+   (located?`<div class="chips">${["All shots","Goals","Saves","Missed","Blocked"].map((n,i)=>`<button data-k="${i-1}" aria-pressed="${kindPick===i-1}">${n}</button>`).join("")}<select aria-label="Period">${["All periods","1st","2nd","3rd","Overtime"].map((n,i)=>`<option value="${i}"${perPick===i?" selected":""}>${n}</option>`).join("")}</select></div>
+    ${rinkSvg(shown,color)}<p class="shot-tip mut">${tri(b)} shoots left, ${tri(a)} shoots right. Big ringed dot = goal, dot = save, circle = missed, ✕ = blocked (where it was blocked). Tap a mark for details.</p>`
+   :'<p class="mut">Shot locations start in 2009-10. Before that only goals and saves were recorded.</p>')+'<p class="mut">Shootouts are left out. Blocked counts are the team\'s own attempts that got blocked.</p>';
+  el.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{kindPick=+x.dataset.k;draw()});
+  const sel=el.querySelector("select");if(sel)sel.onchange=()=>{perPick=+sel.value;draw()};
+  el.querySelectorAll("[data-i]").forEach(m=>m.onpointerenter=m.onclick=()=>el.querySelector(".shot-tip").textContent=describeShot(shown[m.dataset.i]))};
+ draw()}
+// ---------- scoring patterns ----------
+const kind=()=>type===3?" playoffs":type===0?", regular season and playoffs":"";
+const SHOT_NAMES={wrist:"Wrist shot",snap:"Snap shot",slap:"Slap shot","tip-in":"Tip-in",backhand:"Backhand",deflected:"Deflection","wrap-around":"Wraparound",poke:"Poke",bat:"Bat","between-legs":"Between the legs",cradle:"Cradle"};
+let scoreRun=0;
+async function scoring(team){const run=++scoreRun;
+ $("sct").textContent=`${D.teams[team]}: scoring patterns, ${sl(from)}${to!==from?" to "+sl(to):""}${kind()}${venue==="all"?"":venue==="home"?", home games":", road games"}`;
+ let f;try{f=await fetchJSON("scoring.json")}catch(e){if(run===scoreRun)$("scards").innerHTML=`<p class="mut">${why(e)}</p>`;return}
+ if(run!==scoreRun)return;
+ const n=61+f.shots.length+1+5,sum=[Array(n).fill(0),Array(n).fill(0)];
+ for(const [key,slots] of Object.entries(f.teams[team]??{})){const [s,t]=key.split("|").map(Number);if(!inType(t)||s<from||s>to)continue;
+  slots.forEach((v,k)=>{if(!v||(venue==="home"&&k>1)||(venue==="away"&&k<2))return;for(let i=0;i<n;i++)sum[k%2][i]+=v[i]})}
+ const [F,A]=sum,total=v=>v.slice(0,61).reduce((x,y)=>x+y,0),tf=total(F),ta=total(A),share=(v,t)=>t?(100*v/t).toFixed(1)+"%":"–";
+ const bin=+$("bin").value,groups=[];
+ for(let m=0;m<60;m+=bin)groups.push({label:bin===20?["1st","2nd","3rd"][m/20]:`P${Math.floor(m/20)+1} ${m%20}-${m%20+bin}`,short:bin===20?["1st","2nd","3rd"][m/20]:String(m),f:F.slice(m,m+bin).reduce((x,y)=>x+y,0),a:A.slice(m,m+bin).reduce((x,y)=>x+y,0)});
+ const peak=groups.reduce((x,y)=>y.f>x.f?y:x),worst=groups.reduce((x,y)=>y.a>x.a?y:x);
+ groups.push({label:"Overtime",short:"OT",f:F[60],a:A[60]});
+ const base=61+f.shots.length+1,shotRows=[...f.shots,""].map((k,i)=>({name:SHOT_NAMES[k]??k,f:F[61+i],a:A[61+i]})).slice(0,-1).sort((x,y)=>y.f+y.a-x.f-x.a);
+ const kf=shotRows.reduce((x,r)=>x+r.f,0),ka=shotRows.reduce((x,r)=>x+r.a,0),top=shotRows.reduce((x,y)=>y.f>x.f?y:x);
+ const sf=F.slice(base,base+4).reduce((x,y)=>x+y,0),sa=A.slice(base,base+4).reduce((x,y)=>x+y,0);
+ const desc=g=>bin===20?`${g.label} period`:`Period ${g.label.slice(1,2)}, minutes ${g.label.slice(3)}`;
+ $("scards").innerHTML=[["Goals for",tf.toLocaleString()],["Goals against",ta.toLocaleString()],
+  ["Scores most often",tf?desc(peak):"–",tf?`${peak.f.toLocaleString()} goals`:""],["Gives up most often",ta?desc(worst):"–",ta?`${worst.a.toLocaleString()} goals`:""],
+  ["Favourite shot",kf?top.name:"–",kf?`${share(top.f,kf)} of goals with a shot type`:""],["Power play share of goals",sf?share(F[base+1],sf):"–",sf?"2009-10 onward":""]]
+  .map(([k,v,x])=>`<div class="card"><span>${k}</span><b>${v}</b><span>${x??""}</span></div>`).join("");
+ const el=$("when"),W=Math.max(300,el.clientWidth),H=260,y0=H-28,max=Math.max(1,...groups.map(g=>Math.max(g.f,g.a))),step=(W-46)/groups.length,y=v=>y0-v/max*(y0-12),bw=Math.max(1,step*.42);
+ let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Goals for and against by time of game">`;
+ for(let i=0;i<=4;i++){const v=max*i/4;svg+=`<line x1="40" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="34" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${Math.round(v)}</text>`}
+ const every=Math.max(1,Math.ceil(26/step));
+ groups.forEach((g,i)=>{const cx=40+step*(i+.5),t=`${g.short==="OT"?"Overtime":desc(g)}: ${g.f} for, ${g.a} against`;
+  svg+=`<rect x="${cx-bw}" y="${y(g.f)}" width="${bw}" height="${y0-y(g.f)}" fill="var(--c1)"/><rect x="${cx}" y="${y(g.a)}" width="${bw}" height="${y0-y(g.a)}" fill="var(--c2)"/>`;
+  if(i%every===0||g.short==="OT")svg+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="10" fill="var(--mut)">${g.short}</text>`;
+  svg+=`<rect x="${cx-step/2}" y="0" width="${step}" height="${y0}" fill="transparent" data-t="${t}"><title>${t}</title></rect>`});
+ el.innerHTML=svg+`</svg><div><span style="color:var(--c1)">■ Goals for</span> &nbsp; <span style="color:var(--c2)">■ Goals against</span>${bin<20?' &nbsp; <span class="mut">Numbers are the game minute.</span>':""}</div>`;
+ $("tip5").textContent="Hover or tap a bar for the numbers. Late third-period totals include empty-net goals.";
+ el.querySelectorAll("[data-t]").forEach(c=>c.onpointerenter=c.onclick=()=>$("tip5").textContent=c.dataset.t);
+ const tbl=(id,head,rows)=>$(id).innerHTML="<tr>"+[head,"For","Share","Against","Share"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+rows.map(([name,x,z,tx,tz])=>`<tr><td>${name}</td><td>${x.toLocaleString()}</td><td>${share(x,tx)}</td><td>${z.toLocaleString()}</td><td>${share(z,tz)}</td></tr>`).join("");
+ tbl("periods","Period",[0,20,40].map((m,i)=>[PER(i+1),F.slice(m,m+20).reduce((x,y)=>x+y,0),A.slice(m,m+20).reduce((x,y)=>x+y,0),tf,ta]).concat([["Overtime",F[60],A[60],tf,ta]]));
+ $("shotnote").textContent=kf+ka?`Shot type is recorded for ${share(kf+ka,tf+ta)} of these goals, mostly from 1997-98.`:"No shot types were recorded in this range.";
+ tbl("shots","Shot",shotRows.filter(r=>r.f+r.a).map(r=>[r.name,r.f,r.a,kf,ka]));
+ $("strnote").textContent=sf+sa?"Recorded from 2009-10. Empty-net goals are also counted in one of the rows above them.":"Game situation is only recorded from 2009-10.";
+ tbl("strength","Situation",sf+sa?["Even strength","Power play","Shorthanded","Penalty shot"].map((k,i)=>[k,F[base+i],A[base+i],sf,sa]).concat([["Empty net",F[base+4],A[base+4],sf,sa]]):[])}
+// ---------- season charts ----------
+let season=0;
+const played=(team,y)=>D.games.some(g=>g[0]===y&&inType(g[1])&&(g[3]===team||g[4]===team));
+// Running record for every team, one entry per game, in date order
+function seasonLog(){const T={};
+ for(const [s,ty,date,a,b,ga,gb,len,id] of D.games){if(s!==season||!inType(ty))continue;
+  for(const [team,opp,gf,g2,home] of [[a,b,ga,gb,true],[b,a,gb,ga,false]]){
+   if((venue==="home"&&!home)||(venue==="away"&&home))continue;
+   const t=T[team]??={r:blank(),games:[]};add(t.r,gf,g2,len,s,ty);
+   t.games.push({id,date,opp,gf,ga:g2,home,len,res:gf>g2?"W":gf===g2?"T":ty===2&&s>=1999&&len!=="R"?"OTL":"L",r:{...t.r}})}}
+ return T}
+const SM={0:[["w","Wins"],["pct","Win %"]],2:[["pts","Points"],["pct","Points %"]],3:[["w","Wins"],["pct","Win %"]]};
+const metricName=m=>SM[type].find(x=>x[0]===m)[1];
+const tri=i=>CODES[D.teams[i]]??D.teams[i].slice(0,3).toUpperCase();
+const describe=(g,i)=>`Game ${i+1}, ${g.date}: ${g.res} ${g.gf}-${g.ga}${g.len==="R"?"":g.len==="O"?" (OT)":" (SO)"} ${g.home?"vs":"@"} ${D.teams[g.opp]}. Record after: ${rec(g.r)}, ${type===2?pts(g.r)+" pts, ":""}${(pct(g.r)*100).toFixed(1)}%`;
+function axisFor(m,max){return m==="pct"?100:Math.max(4,max)}
+function gameBars(t,m){const el=$("gbars");
+ if(!t){el.innerHTML='<p class="mut">This team has no games for these settings. Pick another season or team.</p>';$("yl").innerHTML=$("yr").innerHTML=$("tip3").textContent="";return}
+ const n=t.games.length,step=40,H=320,base=H-62,four=v=>Math.max(4,Math.ceil(v/4)*4),
+  top=four(Math.max(...t.games.flatMap(g=>[g.gf,g.ga]))),top2=m==="pct"?100:four(value(t.r,m)),y=v=>base-v/top*(base-22),y2=v=>base-v/top2*(base-22);
+ // The two scales sit outside the scrolling area so they stay in view
+ const axis=(max,unit,anchor,x)=>`<svg width="30" height="${H}" viewBox="0 0 30 ${H}">`+[0,1,2,3,4].map(i=>`<text x="${x}" y="${y(top*i/4)+4}" text-anchor="${anchor}" font-size="11" fill="var(--mut)">${max*i/4}${unit}</text>`).join("")+"</svg>";
+ $("yl").innerHTML=axis(top,"","end",24);$("yr").innerHTML=axis(top2,m==="pct"?"%":"","start",4);
+ const W=Math.max(el.clientWidth||300,n*step);
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Goals for and against in every game">`,d="",dots="";
+ for(let i=0;i<=4;i++){const gy=y(top*i/4);s+=`<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--line)"/>`}
+ t.games.forEach((g,i)=>{const cx=step*(i+.5),txt=describe(g,i),v=value(g.r,m),u=src(g.opp);
+  s+=`<rect x="${cx-13}" y="${y(g.gf)}" width="13" height="${base-y(g.gf)}" fill="var(--c1)"/><rect x="${cx}" y="${y(g.ga)}" width="13" height="${base-y(g.ga)}" fill="var(--c2)"/>`;
+  s+=`<text x="${cx}" y="${base+13}" text-anchor="middle" font-size="10" font-weight="700" fill="${g.res==="W"?"#1b7a34":g.res==="L"?"#b3261e":"#5d6675"}">${g.res}</text>`;
+  if(u)s+=`<image href="${u}" x="${cx-12}" y="${base+17}" width="24" height="24" onerror="this.remove()"/>`;
+  s+=`<text x="${cx}" y="${base+52}" text-anchor="middle" font-size="9" fill="var(--mut)">${g.home?"":"@"}${tri(g.opp)}</text>`;
+  d+=`${i?"L":"M"}${cx},${y2(v)}`;dots+=`<circle cx="${cx}" cy="${y2(v)}" r="2.5" fill="var(--fg)"/>`;
+  dots+=`<rect x="${cx-step/2}" y="0" width="${step}" height="${H}" fill="transparent" style="cursor:pointer" data-id="${g.id}" data-t="${txt}"><title>${txt}</title></rect>`});
+ el.innerHTML=s+`<path d="${d}" fill="none" stroke="var(--fg)" stroke-width="1.8"/>${dots}</svg>`;
+ el.querySelectorAll("[data-t]").forEach(c=>{c.onpointerenter=()=>$("tip3").textContent=c.dataset.t;c.onclick=()=>{$("tip3").textContent=c.dataset.t;detail(c.dataset.id,$("detail3"))}});
+ $("detail3").innerHTML="";$("detail3").dataset.id="";
+ $("tip3").innerHTML=`<span style="color:var(--c1)">■ Goals for</span> &nbsp; <span style="color:var(--c2)">■ Goals against</span> &nbsp; ● ${metricName(m)} so far (right axis) &nbsp; Tap a game to see its goals and penalties.`;
+ el.scrollLeft=el.scrollWidth}
+function race(T,m,team,cmp){const el=$("race"),ids=Object.keys(T).map(Number);
+ if(!ids.length){el.innerHTML='<p class="mut">No games for these settings.</p>';$("tip4").textContent="";return}
+ const n=Math.max(...ids.map(i=>T[i].games.length)),top=axisFor(m,Math.max(...ids.map(i=>value(T[i].r,m)))),
+  W=Math.max(300,el.clientWidth),H=360,x=i=>40+(n===1?.5:i/(n-1))*(W-84),y=v=>H-32-v/top*(H-48),
+  path=i=>T[i].games.map((g,k)=>`${k?"L":"M"}${x(k).toFixed(1)},${y(value(g.r,m)).toFixed(1)}`).join(""),
+  line=(i,color,w)=>`<path d="${path(i)}" fill="none" stroke="${color}" stroke-width="${w}"/>`,
+  end=(i,color)=>`<text x="${x(T[i].games.length-1)+4}" y="${y(value(T[i].r,m))+4}" font-size="11" font-weight="700" fill="${color}">${tri(i)}</text>`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metricName(m)} by games played for every team">`;
+ for(let i=0;i<=4;i++){const v=Math.round(top*i/4);s+=`<line x1="40" x2="${W-44}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="34" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}${m==="pct"?"%":""}</text>`}
+ const gap=Math.max(1,Math.ceil(n/(W/60)));for(let k=0;k<n;k+=gap)s+=`<text x="${x(k)}" y="${H-16}" text-anchor="middle" font-size="11" fill="var(--mut)">${k+1}</text>`;
+ s+=`<text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="11" fill="var(--mut)">Games played</text>`+ids.map(i=>line(i,"#c3cad5",1)).join("");
+ const marked=[[cmp,"var(--c2)"],[team,"var(--c1)"]].filter(([i])=>i!==null&&T[i]);
+ s+=marked.map(([i,c])=>line(i,c,3)+end(i,c)).join("")+'<g id="hover"></g></svg>';
+ el.innerHTML=s;
+ $("tip4").innerHTML=marked.map(([i,c])=>`<span style="color:${c}">■ ${D.teams[i]}</span>`).reverse().join(" &nbsp; ");
+ const svg=el.querySelector("svg");
+ svg.onpointermove=svg.onpointerdown=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W,py=(e.clientY-b.top)/b.height*H,
+   k=Math.max(0,Math.min(n-1,Math.round((px-40)/(W-84)*(n-1))));let best=null,dist=25;
+  for(const i of ids){const g=T[i].games[k];if(!g)continue;const q=Math.abs(y(value(g.r,m))-py);if(q<dist){dist=q;best=i}}
+  if(best===null)return;
+  svg.querySelector("#hover").innerHTML=line(best,"var(--fg)",2.5)+end(best,"var(--fg)");
+  $("tip4").textContent=`${D.teams[best]}. ${describe(T[best].games[k],k)}`}}
+function standings(T,team,cmp){const rows=Object.keys(T).map(Number).map(i=>({i,r:T[i].r})).sort((a,b)=>type===2
+  ?pts(b.r)-pts(a.r)||pct(b.r)-pct(a.r)||b.r.w-a.r.w||(b.r.gf-b.r.ga)-(a.r.gf-a.r.ga)
+  :b.r.w-a.r.w||pct(b.r)-pct(a.r)||(b.r.gf-b.r.ga)-(a.r.gf-a.r.ga));
+ const max=Math.max(1,...rows.map(x=>type===2?pts(x.r):x.r.w));
+ $("stand").innerHTML="<tr>"+["#","Team","GP",type!==3?"W-L-OTL-T":"W-L",type===2?"Points":"Wins",type===2?"Points %":"Win %","GF","GA","Diff"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+
+  rows.map(({i,r},k)=>{const v=type===2?pts(r):r.w;return `<tr data-team="${i}" class="${i===team?"on":i===cmp?"on2":""}"><td>${k+1}</td><td>${logo(i)}${D.teams[i]}</td><td>${r.gp}</td><td>${rec(r)}</td>
+   <td style="text-align:left;min-width:150px"><span style="display:inline-block;height:10px;border-radius:3px;background:var(--c1);width:${v/max*100}px"></span> ${v}</td><td>${(pct(r)*100).toFixed(1)}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gf-r.ga>0?"+":""}${r.gf-r.ga}</td></tr>`}).join("");
+ $("stand").querySelectorAll("tr[data-team]").forEach(tr=>tr.onclick=()=>{$("team").value=tr.dataset.team;render();$("sbar").scrollIntoView()})}
+function seasonView(team){const T=seasonLog(),c=$("scmp").value,cmp=c===""||+c===team?null:+c;
+ let m=$("smetric").value;if(!SM[type].some(x=>x[0]===m))m=SM[type][0][0];
+ $("smetric").innerHTML=SM[type].map(([k,n])=>`<option value="${k}">${n}</option>`).join("");$("smetric").value=m;
+ const label=sl(season)+kind()+(venue==="all"?"":venue==="home"?", home games":", road games");
+ $("gbt").textContent=`${D.teams[team]}: game by game, ${label}`;$("rct").textContent=`${metricName(m)} race, ${label}`;$("stt").textContent=`Standings, ${label}`;
+ gameBars(T[team],m);race(T,m,team,cmp);standings(T,team,cmp)}
+// Bars: goals for and against per game (left axis). Line: points or win % (right axis).
+function combo(items){const el=$("combo");
+ if(!items.length){el.innerHTML='<p class="mut">No games in this range.</p>';return}
+ const slot=36,W=Math.max(el.clientWidth||300,items.length*slot+80),H=300,base=H-40,step=(W-80)/items.length,
+  top=Math.max(4,Math.ceil(Math.max(...items.flatMap(i=>[i.r.gf/i.r.gp,i.r.ga/i.r.gp])))),
+  y=v=>base-v/top*(base-16),yp=p=>base-p*(base-16),bw=Math.min(14,step/3),pl=type===2?"Points %":"Win %";
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Goals per game and ${pl}">`,d="",dots="";
+ for(let i=0;i<=4;i++){const g=y(top*i/4);s+=`<line x1="40" x2="${W-40}" y1="${g}" y2="${g}" stroke="var(--line)"/><text x="34" y="${g+4}" text-anchor="end" font-size="11" fill="var(--mut)">${+(top*i/4).toFixed(1)}</text><text x="${W-34}" y="${g+4}" font-size="11" fill="var(--mut)">${25*i}%</text>`}
+ items.forEach((it,i)=>{const cx=40+step*(i+.5),r=it.r,f=r.gf/r.gp,a=r.ga/r.gp,p=pct(r),
+   t=`${it.name}: ${f.toFixed(2)} GF/GP, ${a.toFixed(2)} GA/GP, ${(p*100).toFixed(1)}% (${rec(r)}, ${r.gp} GP)`;
+  s+=`<rect x="${cx-bw}" y="${y(f)}" width="${bw}" height="${base-y(f)}" fill="var(--c1)" data-t="${t}"/><rect x="${cx}" y="${y(a)}" width="${bw}" height="${base-y(a)}" fill="var(--c2)" data-t="${t}"/>`;
+  d+=`${it.join?"L":"M"}${cx},${yp(p)}`;dots+=`<circle cx="${cx}" cy="${yp(p)}" r="4" fill="var(--fg)" data-t="${t}"/>`;
+  s+=it.logo?`<image href="${it.logo}" data-short="${it.short}" x="${cx-13}" y="${base+6}" width="26" height="26"><title>${it.name}</title></image>`:`<text x="${cx}" y="${base+18}" text-anchor="middle" font-size="10" fill="var(--mut)">${it.short}</text>`});
+ el.innerHTML=s+`<path d="${d}" fill="none" stroke="var(--fg)" stroke-width="2"/>${dots}</svg><div><span style="color:var(--c1)">■ Goals for per game</span> &nbsp; <span style="color:var(--c2)">■ Goals against per game</span> &nbsp; ● ${pl} (right axis)</div>`;
+ el.querySelectorAll("image").forEach(im=>im.addEventListener("error",()=>{const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+  for(const [k,v] of [["x",+im.getAttribute("x")+13],["y",+im.getAttribute("y")+12],["text-anchor","middle"],["font-size",10],["fill","var(--mut)"]])t.setAttribute(k,v);
+  t.textContent=im.dataset.short;im.replaceWith(t)}));
+ el.querySelectorAll("[data-t]").forEach(c=>c.onmouseenter=c.onclick=()=>$("tip2").textContent=c.dataset.t)}
+// The team's record after each game, kept separately for each season's regular season and playoffs.
+// Counts every game, whatever the venue or opponent filter is showing.
+function running(team){const tally={},out={};
+ for(const [s,ty,date,a,b,ga,gb,len,id] of D.games){if(a!==team&&b!==team)continue;
+  const r=tally[`${s}|${ty}`]??=blank();add(r,a===team?ga:gb,a===team?gb:ga,len,s,ty);
+  out[id]=ty===3?`Playoffs ${r.w}-${r.l}`+(r.t?`-${r.t}`:""):`${r.w}-${r.l}`+(s>=1999?`-${r.otl}`:"")+(s<2005?`-${r.t}`:"")}
+ return out}
+function games(team){const o=$("gopp").value,r=blank(),rows=[],PER=100,after=running(team);
+ for(const [s,ty,date,a,b,ga,gb,len,id] of D.games){if(!inType(ty)||s<from||s>to||(a!==team&&b!==team))continue;
+  const home=a===team,opp=home?b:a;
+  if((venue==="home"&&!home)||(venue==="away"&&home)||(o!==""&&opp!==+o))continue;
+  const gf=home?ga:gb,g2=home?gb:ga;add(r,gf,g2,len,s,ty);
+  rows.push([date,sl(s)+(!type&&ty===3?" playoffs":""),home?"Home":"Away",logo(opp)+D.teams[opp],gf>g2?"W":gf===g2?"T":ty===2&&s>=1999&&len!=="R"?"OTL":"L",`${gf}-${g2}`,{R:"Regulation",O:"Overtime",S:"Shootout"}[len],after[id],id])}
+ rows.reverse();const pages=Math.max(1,Math.ceil(rows.length/PER));page=Math.min(page,pages-1);
+ $("gsum").innerHTML=rows.length?`<b>${rec(r)}</b> in ${r.gp.toLocaleString()} games${o===""?"":" vs "+D.teams[+o]}. Goals: ${r.gf.toLocaleString()}-${r.ga.toLocaleString()}. Newest first.`:"No games match these filters.";
+ $("glist").innerHTML="<tr>"+["Date","Season","Venue","Opponent","Result","Score","Decided in","Record"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+
+  rows.slice(page*PER,(page+1)*PER).map(x=>`<tr data-id="${x[8]}" tabindex="0">`+x.slice(0,8).map(v=>`<td>${v}</td>`).join("")+"</tr>").join("");
+ $("glist").querySelectorAll("tr[data-id]").forEach(tr=>{tr.onclick=()=>{const was=tr.classList.contains("open");
+   $("glist").querySelectorAll("tr.det").forEach(x=>x.remove());$("glist").querySelectorAll("tr.open").forEach(x=>x.classList.remove("open"));
+   if(was)return;tr.classList.add("open");tr.insertAdjacentHTML("afterend",'<tr class="det"><td colspan="8"><div></div></td></tr>');
+   const box=tr.nextSibling.querySelector("div"),wrap=$("glist").parentElement;box.style.cssText=`position:sticky;left:0;width:${wrap.clientWidth-2}px`;
+   detail(tr.dataset.id,box);wrap.scrollTop+=tr.getBoundingClientRect().top-wrap.getBoundingClientRect().top-36};
+  tr.onkeydown=e=>{if(e.key==="Enter")tr.click()}});
+ $("pg").textContent=`Page ${page+1} of ${pages}`;$("prev").disabled=page===0;$("next").disabled=page>=pages-1;
+ $("glist").parentElement.scrollTop=0}
+function render(){const team=+$("team").value,cmp=$("cmp").value,inSeason=view==="season";
+ const keep=[from,to],one=view==="div"?$("dseason").value:"";if(inSeason)from=to=season;else if(one!=="")from=to=+one;const d=collect(team),a=d.all;[from,to]=keep;
+ $("reg").setAttribute("aria-pressed",type===2);$("po").setAttribute("aria-pressed",type===3);$("both").setAttribute("aria-pressed",type===0);
+ for(const v of ["all","home","away"])$("v-"+v).setAttribute("aria-pressed",venue===v);
+ const cards=[[type!==3?"Record (W-L-OTL-T)":"Record (W-L, T)",rec(a)],
+  type===2?["Points",pts(a).toLocaleString()]:type===0?["Games played",a.gp.toLocaleString()]:inSeason?["Playoff games",a.gp]:["Playoff seasons",Object.keys(d.seasons).length],
+  [type===2?"Points percentage":"Win percentage",(pct(a)*100).toFixed(1)+"%"],["Goals for / against",`${a.gf.toLocaleString()} / ${a.ga.toLocaleString()}`],
+  [d.ot.t?"Overtime record (W-L-T)":"Overtime record",`${d.ot.w}-${d.ot.l+d.ot.otl}`+(d.ot.t?`-${d.ot.t}`:"")],...(type!==3?[["Shootout record",`${d.so.w}-${d.so.otl+d.so.l}`]]:[]),
+  ["Longest win streak",d.best,d.best?`${d.run[0]} to ${d.run[1]}`:""],["Biggest win",d.big&&d.big.m>0?`${d.big.gf}-${d.big.ga}`:"–",d.big&&d.big.m>0?`${D.teams[d.big.o]}, ${d.big.date}`:""]];
+ $("cards").innerHTML=cards.map(([k,v,n])=>`<div class="card"><span>${k}</span><b>${v}</b><span>${n??""}</span></div>`).join("");
+ for(const v of ["cum","games","season","score","div"]){$("v-"+v).setAttribute("aria-pressed",view===v);$(v==="season"?"season-view":v==="div"?"div-view":v).hidden=view!==v}
+ $("sbar").hidden=!inSeason;$("from").closest(".bar").hidden=inSeason||one!=="";
+ $("gopp").value=$("opp").value;setLogo($("big"),team);
+ if(view==="games"){games(team);return}
+ if(inSeason){seasonView(team);return}
+ if(view==="score"){scoring(team);return}
+ if(view==="div"){divisionView(team);return}
+setLogo($("big2"),cmp===""?null:+cmp);
+ let m=$("metric").value;
+ if(!METRICS[type].some(x=>x[0]===m))m=METRICS[type][0][0];
+ $("metric").innerHTML=METRICS[type].map(([k,n])=>`<option value="${k}">${n}</option>`).join("");$("metric").value=m;
+ $("ct").textContent=(type===3?"Playoff "+METRICS[3].find(x=>x[0]===m)[1].toLowerCase():METRICS[type].find(x=>x[0]===m)[1])+" by season"+(type?"":" (regular season and playoffs)");
+ $("tip").textContent=$("tip2").textContent="Hover or tap the chart for details.";
+ const teams=[[team,d,"var(--c1)"]];if(cmp!==""&&+cmp!==team)teams.push([+cmp,collect(+cmp),"var(--c2)"]);
+ chart(teams.flatMap(([i,c,color])=>(m==="both"?["w","l"]:[m]).map(k=>({name:D.teams[i],label:D.teams[i]+(m==="both"?` ${NAMES[k]}`:""),data:c.seasons,color,m:k,dash:m==="both"&&k==="l"}))));
+ const P=type===2?"Points %":"Win %",
+  cols=["GP",type!==3?"W-L-OTL-T":"W-L",P,"GF","GA","GF/GP","GA/GP","Diff"],
+  row=r=>[{v:r.gp},{v:r.w,s:rec(r)},{v:pct(r),s:(pct(r)*100).toFixed(1)},{v:r.gf},{v:r.ga},{v:r.gf/r.gp,s:(r.gf/r.gp).toFixed(2)},{v:r.ga/r.gp,s:(r.ga/r.gp).toFixed(2)},{v:r.gf-r.ga}];
+ const o=$("opp").value;
+ if(o===""){const list=Object.entries(d.opp).sort((x,y)=>y[1].gp-x[1].gp);
+  $("sum").innerHTML="Every opponent, most games first. Scroll sideways to see them all, or pick one to see it season by season.";
+  combo(list.map(([k,r],i)=>({r,name:D.teams[k],short:CODES[D.teams[k]]??D.teams[k].slice(0,3).toUpperCase(),logo:src(+k),join:i>0})));
+  table("h2h",["Opponent",...cols],list.map(([k,r])=>[{v:D.teams[k],s:logo(+k)+D.teams[k]},...row(r)]))}
+ else{const by=d.vs[o]??{},r=d.opp[o],years=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  $("sum").innerHTML=r?`${logo(+o)}<b>${rec(r)}</b> vs ${D.teams[o]} in ${r.gp} games. ${P}: ${(pct(r)*100).toFixed(1)}. Goals: ${r.gf}-${r.ga}.`:`${logo(+o)}No games against ${D.teams[o]} in this range.`;
+  combo(years.map((k,i)=>({r:by[k],name:sl(k),short:"'"+sl(k).slice(-5),logo:"",join:years[i-1]===k-1})));
+  table("h2h",["Season",...cols],years.map(k=>[{v:k,s:sl(k)},...row(by[k])]))}
+ table("seasons",["Season",...cols,...(type===2?["Points"]:[])],Object.entries(d.seasons).map(([s,r])=>[{v:+s,s:sl(+s)},...row(r),...(type===2?[{v:pts(r)}]:[])]))}
+const opts=D.teams.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+$("team").innerHTML=opts;$("cmp").innerHTML='<option value="">None</option>'+opts;
+$("team").value=Math.max(0,D.teams.indexOf("Vancouver Canucks"));
+$("opp").innerHTML='<option value="">All opponents</option>'+opts;
+const years=[...new Set(D.games.map(g=>g[0]))].sort((a,b)=>a-b),yo=years.map(y=>`<option value="${y}">${sl(y)}</option>`).join("");
+$("from").innerHTML=$("to").innerHTML=yo;
+function range(a,b){from=Math.min(a,b);to=Math.max(a,b);$("from").value=from;$("to").value=to}
+range(years[0],years.at(-1));
+$("from").onchange=$("to").onchange=()=>{range(+$("from").value,+$("to").value);render()};
+for(const v of ["all","home","away"])$("v-"+v).onclick=()=>{venue=v;render()};
+$("gopp").innerHTML=$("opp").innerHTML;
+// Jump to the team's latest season if it didn't play in the selected one
+function fitSeason(){const team=+$("team").value;if(!played(team,season)){const y=[...years].reverse().find(y=>played(team,y));if(y!==undefined)season=y}$("season").value=season}
+$("season").innerHTML=[...years].reverse().map(y=>`<option value="${y}">${sl(y)}</option>`).join("");season=years.at(-1);$("season").value=season;
+$("scmp").innerHTML='<option value="">None</option>'+opts;
+$("bin").onchange=render;
+$("dseason").innerHTML=[...years].reverse().map(y=>`<option value="${y}">${sl(y)} season</option>`).join("")+'<option value="">A range of seasons</option>';
+$("dseason").onchange=$("ga").onchange=$("gb").onchange=render;
+for(const v of ["cum","games","season","score","div"])$("v-"+v).onclick=()=>{view=v;page=0;if(v==="season")fitSeason();render()};
+$("season").onchange=()=>{season=+$("season").value;render()};$("smetric").onchange=$("scmp").onchange=render;
+$("gopp").onchange=()=>{$("opp").value=$("gopp").value;sorts.h2h=$("opp").value===""?[1,-1]:[0,-1];page=0;render()};
+$("prev").onclick=()=>{page--;render()};$("next").onclick=()=>{page++;render()};
+for(const id of ["team","from","to","all","reg","po","both","v-all","v-home","v-away"])$(id).addEventListener(id==="team"||id==="from"||id==="to"?"change":"click",()=>{page=0},true);
+$("all").onclick=()=>{range(years[0],years.at(-1));render()};
+$("cmp").onchange=$("metric").onchange=render;
+$("team").onchange=()=>{fitSeason();render()};
+$("opp").onchange=()=>{sorts.h2h=$("opp").value===""?[1,-1]:[0,-1];render()};$("reg").onclick=()=>{type=2;fitSeason();render()};$("po").onclick=()=>{type=3;fitSeason();render()};$("both").onclick=()=>{type=0;fitSeason();render()};
+// only a change of width needs a redraw, so an open game stays open when a phone toolbar slides away
+let rt,width=innerWidth;onresize=()=>{if(innerWidth===width)return;width=innerWidth;clearTimeout(rt);rt=setTimeout(render,150)};
+$("foot").textContent=`Results through ${D.updated}. Points are calculated from game results (2 per win, 1 per tie, and 1 per overtime or shootout loss from 1999-2000 on) and don't reflect league adjustments. Relocated and renamed franchises are combined. Home and away follow the listed home team, including neutral-site games. Win streaks can carry across seasons.`;
+render();
+</script></body></html>
