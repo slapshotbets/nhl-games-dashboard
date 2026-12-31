@@ -4087,3 +4087,28 @@ game,event,period,ptype,time,team,sid,scorer,a1id,a1,a2id,a2,gid,goalie,shot,x,y
 2026020637,752,3,REG,09:45,WSH,8477949,Alex Tuch,8484999,Ilya Protas,,,8478009,Ilya Sorokin,backhand,-81,1,1551
 2026020637,1055,3,REG,12:18,WSH,8479400,Pierre-Luc Dubois,8484999,Ilya Protas,8484873,Cole Hutson,8478009,Ilya Sorokin,wrist,-74,-1,1541
 2026020637,1130,3,REG,18:19,WSH,8481656,Aliaksei Protas,8476880,Tom Wilson,8479400,Pierre-Luc Dubois,,,wrist,-63,-5,1560
+2026020638,151,1,REG,00:23,FLA,8484304,Uvis Balinskis,,,,,8480045,Ukko-Pekka Luukkonen,wrist,-71,1,1010
+2026020638,319,1,REG,08:23,BUF,8483468,Jiri Kulich,8480839,Rasmus Dahlin,8484145,Zach Benson,8474593,Jacob Markstrom,wrist,64,-16,1541
+2026020638,341,1,REG,09:23,BUF,8484255,Jason Polin,8479359,Beck Malenstyn,8475842,Sam Carrick,8474593,Jacob Markstrom,wrist,66,5,1551
+2026020638,467,1,REG,15:17,BUF,8484145,Zach Benson,8479420,Tage Thompson,,,8474593,Jacob Markstrom,wrist,76,1,1551
+2026020638,720,2,REG,04:44,FLA,8477933,Sam Reinhart,8480801,Brady Tkachuk,8477493,Aleksander Barkov,8480045,Ukko-Pekka Luukkonen,wrist,54,10,1551
+2026020638,878,2,REG,16:55,FLA,8479314,Matthew Tkachuk,8478055,Gustav Forsling,,,8480045,Ukko-Pekka Luukkonen,backhand,83,6,1551
+2026020638,152,5,SO,00:00,FLA,8482113,Anton Lundell,,,,,8480045,Ukko-Pekka Luukkonen,wrist,-71,3,1010
+2026020638,153,5,SO,00:00,BUF,8484797,Konsta Helenius,,,,,8474593,Jacob Markstrom,backhand,-83,-5,0101
+2026020638,156,5,SO,00:00,FLA,8477933,Sam Reinhart,,,,,8480045,Ukko-Pekka Luukkonen,wrist,-73,-4,1010
+2026020638,157,5,SO,00:00,BUF,8484145,Zach Benson,,,,,8474593,Jacob Markstrom,wrist,75,-1,0101
+2026020638,162,5,SO,00:00,FLA,8479314,Matthew Tkachuk,,,,,8480045,Ukko-Pekka Luukkonen,wrist,-75,4,1010
+2026020639,151,1,REG,03:24,EDM,8480803,Evan Bouchard,8476454,Ryan Nugent-Hopkins,8478402,Connor McDavid,8480022,Michael DiPietro,wrist,-37,-25,1541
+2026020639,207,1,REG,08:05,BOS,8479661,Tanner Jeannot,8477365,Connor Clifton,8483930,Ivan Ivan,8482221,Devon Levi,tip-in,73,4,1551
+2026020639,224,1,REG,08:59,EDM,8479638,Justin Brazeau,8477934,Leon Draisaitl,8478402,Connor McDavid,8480022,Michael DiPietro,tip-in,-79,0,1541
+2026020639,1031,3,REG,08:29,EDM,8482703,Colton Dach,8480803,Evan Bouchard,8476454,Ryan Nugent-Hopkins,8480022,Michael DiPietro,wrist,-65,-10,1551
+2026020639,152,3,REG,17:23,EDM,8481617,Vasily Podkolzin,8478854,Ryan Shea,8476473,Connor Murphy,,,wrist,96,-24,1560
+2026020640,55,1,REG,00:08,VAN,8482055,Drew O'Connor,8481024,Linus Karlsson,8484406,Ty Mueller,8478916,Joey Daccord,wrist,-61,-20,1551
+2026020640,301,1,REG,06:17,VAN,8475848,Brendan Gallagher,8483467,Kirill Kudryavtsev,8481163,Chase Wouters,8478916,Joey Daccord,wrist,-88,-3,1551
+2026020640,767,2,REG,15:47,SEA,8484241,Matthew Wood,8474586,Jordan Eberle,,,8482447,Leevi Meriläinen,snap,-77,-5,1551
+2026020640,1050,3,REG,17:02,VAN,8483499,Liam Ohgren,8484240,Tom Willander,8482079,Marco Rossi,8478916,Joey Daccord,wrist,-82,-11,1551
+2026020641,354,1,REG,12:20,TOR,8478458,Jack Roslovic,8479318,Auston Matthews,8480893,Kirill Marchenko,8476341,Anton Forsberg,backhand,86,8,1551
+2026020641,435,1,REG,18:30,TOR,8475166,John Tavares,8476853,Morgan Rielly,8486067,Gavin McKenna,8476341,Anton Forsberg,wrist,82,5,1551
+2026020641,696,2,REG,14:50,LAK,8482155,Alex Laferriere,8478550,Artemi Panarin,,,8475683,Sergei Bobrovsky,snap,65,14,1551
+2026020641,835,3,REG,04:23,LAK,8482155,Alex Laferriere,8475208,Brian Dumoulin,,,8475683,Sergei Bobrovsky,tip-in,-82,2,1551
+2026020641,967,3,REG,14:11,LAK,8476469,Joel Armia,8482730,Brandt Clarke,,,8475683,Sergei Bobrovsky,wrist,-45,-3,1551
